@@ -1,0 +1,17 @@
+name = "peptide-reminders"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_KV_ID"
+
+[vars]
+ALLOWED_ORIGINS = "https://grayzerguy.github.io"
+VAPID_PUBLIC = "BHQz2Dm9pcZeceGIKGXiC9e2IeE4G_iYD5keM4HyhxvC1r0gd_qztAoNXLfL_Brxhdl9mweRVsZO_5tE2AcebWk"
+VAPID_SUBJECT = "https://grayzerguy.github.io/peptide-guide/"
+
+# The private signing key is a secret (VAPID_JWK), set with `wrangler secret put`.

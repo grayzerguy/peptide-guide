@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מדריך הפפטידים</title>
 <meta name="claude:search" content="אפליקציית נייד בעברית שמציגה את מדריך המוצרים של Peptide Center: למה כל פפטיד משמש, כמות המים להכנה, טבלת חישוב וסימון במזרק, דוגמאות שימוש, תופעות ושילובים. אפשר לחפש לפי שם ולסנן לפי מטרה ותדירות. כולל מזרק מונפש ומדריך הכנה בשמונה שלבים עם אנימציות. Peptide guide, reconstitution, dosing reference.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1456C8">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="פפטידים">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +91,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vi .st{fill:var(--glass)}
 
 /* bottom nav */
-.nav{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 .nav button{border:0;background:none;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
 .nav button[aria-current="page"]{color:var(--accent);font-weight:700}
 
@@ -180,6 +186,33 @@ ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;b
 .allsteps span{font-size:14px;color:var(--muted)}
 .tip{margin:8px 16px 28px;background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:14.5px}
 
+/* reminders */
+.toprep.alt{background:var(--accent);color:var(--on-accent)}
+.remline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.remline span{display:block;font-size:13.5px;color:var(--muted)}
+.del{flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:6px 12px;font-size:13.5px}
+.del.sure{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);font-weight:700}
+.rform{display:grid;gap:12px}
+.rform label,.rform .lb{font-size:14px;color:var(--muted)}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.frow input{font:inherit;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.dayrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+.dayrow button{border:1.5px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 0;font-weight:700}
+.dayrow button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.frow2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.frow2 button,.btn2{border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;font-weight:700}
+.btn2{width:100%}
+.frow2 .pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.lnk{border:0;background:none;color:var(--accent);font-weight:700;padding:0;text-decoration:underline}
+.rembody{padding:8px 16px 28px;display:flex;flex-direction:column;gap:12px}
+.rembody .box p{margin:0 0 10px}
+.remc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
+.remc .rn{border:0;background:none;padding:0;font-family:var(--display);font-weight:700;font-size:18px;text-align:right;color:var(--ink)}
+.remc .nx{color:var(--accent);font-weight:700;font-size:14.5px}
+.remc .sm{font-size:13.5px;color:var(--muted)}
+.box.ok{border-color:#2E8B6E;border-width:1.5px}
+.msg{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14.5px}
+
 /* scene drawing + motion */
 .sc .gl{fill:none;stroke:var(--muted);stroke-width:2.2}
 .sc .st{fill:var(--muted)}
@@ -271,6 +304,14 @@ ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;b
     <p class="tip"><b>לפני שמתחילים:</b> כמות המים משתנה בין מוצרים ובין גדלי בקבוקון. בודקים את הכמות המדויקת בעמוד המוצר לפני כל הכנה.</p>
   </main>
 
+  <main class="view" id="v-rem" hidden>
+    <header class="top">
+      <h1>התזכורות שלי</h1>
+      <p>התראה לטלפון בשעה שקבעתם, לכל מוצר שהתחלתם.</p>
+    </header>
+    <div class="rembody" id="rem-body"></div>
+  </main>
+
   <section class="detail" id="detail" aria-label="פרטי מוצר"></section>
 
   <nav class="nav" aria-label="ניווט ראשי">
@@ -281,6 +322,10 @@ ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;b
     <button type="button" id="t-prep">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 01-12 0C6 9.9 12 3.5 12 3.5z"/><path d="M9.5 14.5a2.6 2.6 0 002.5 2.6"/></svg>
       הכנה
+    </button>
+    <button type="button" id="t-rem">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 004 0"/></svg>
+      תזכורות
     </button>
   </nav>
 </div>
@@ -628,12 +673,14 @@ function renderDetail(first){
   h+=`<div class="box"><h3>${p.feelTitle||'איך זה עשוי להרגיש'}</h3><ul class="feel">${p.feel.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${p.feelNote?`<p class="sub">${esc(p.feelNote)}</p>`:''}</div>`;
   if(p.sides.length)h+=`<div class="box"><h3>תופעות אפשריות</h3><div class="sides">${p.sides.map(s=>`<span>${esc(s)}</span>`).join('')}</div>${p.sidesNote?`<p class="sub">${esc(p.sidesNote)}</p>`:''}</div>`;
   if(p.combo)h+=`<div class="box"><h3>שילובים נפוצים</h3><p style="margin:0">${esc(p.combo)}</p>${p.links.length?`<div class="links">${p.links.map(l=>`<button type="button" class="ltr" data-go="${l}">${esc(BY[l].name)}</button>`).join('')}</div>`:''}</div>`;
-  h+=`<button type="button" class="toprep" id="toprep">למדריך ההכנה: 8 שלבים</button></div>`;
+  h+=`<div id="rembox"></div><button type="button" class="toprep" id="toprep">למדריך ההכנה: 8 שלבים</button></div>`;
   $('#detail').innerHTML=h;
+  renderRemBox();
   requestAnimationFrame(()=>requestAnimationFrame(updateCalc));
 }
 let cnt;
 function updateCalc(){
+  if(!cur)return;
   const v=cur.v[vi],w=v.water[wi];
   const lq=$('#vlq'); if(lq)lq.style.transform=`scaleY(${v.water.length?Math.min(1,.12+w/5*.88):.9})`;
   if(!v.rows.length)return;
@@ -649,7 +696,8 @@ function updateCalc(){
 }
 $('#detail').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='back'){location.hash=lastTab==='prep'?'prep':'products';return}
+  if(remClick(b))return;
+  if(b.id==='back'){location.hash={list:'products',prep:'prep',rem:'reminders'}[lastTab];return}
   if(b.id==='toprep'){location.hash='prep';return}
   if(b.dataset.go){location.hash='p-'+b.dataset.go;return}
   if(b.dataset.v!=null){vi=+b.dataset.v;wi=0;ri=0;renderDetail();return}
@@ -703,21 +751,170 @@ function prepInit(){
   renderStep();
 }
 
+/* ---------- reminders ---------- */
+const API='__API_URL__';
+const VAPID='BHQz2Dm9pcZeceGIKGXiC9e2IeE4G_iYD5keM4HyhxvC1r0gd_qztAoNXLfL_Brxhdl9mweRVsZO_5tE2AcebWk';
+const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const LS='pg.reminders';
+let rems=[];try{rems=JSON.parse(localStorage.getItem(LS)||'[]').filter(r=>BY[r.pid])}catch(e){}
+let pushState='checking',syncErr=false,remMsg='',form=null,pendingDel=null,swReg=null;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const heDate=s=>{const d=fromYmd(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const daysTxt=d=>d.length===7?'כל יום':(d.length===1?'יום ':'ימים ')+[...d].sort().map(x=>DAYS[x]).join(', ');
+function nextOf(r){
+  const now=new Date(),[h,m]=r.t.split(':').map(Number);
+  const d=new Date(Math.max(fromYmd(r.s),new Date(now.getFullYear(),now.getMonth(),now.getDate())));
+  for(let i=0;i<370;i++){
+    if(r.e&&ymd(d)>r.e)return null;
+    const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);
+    if(r.d.includes(d.getDay())&&at>now)return at;
+    d.setDate(d.getDate()+1);
+  }
+  return null;
+}
+function nextTxt(r){
+  const n=nextOf(r);if(!n)return 'התזכורת הסתיימה';
+  const tm=new Date();tm.setDate(tm.getDate()+1);
+  const day=ymd(n)===ymd(new Date())?'היום':ymd(n)===ymd(tm)?'מחר':'יום '+DAYS[n.getDay()]+' '+n.getDate()+'.'+(n.getMonth()+1);
+  return day+' ב-'+r.t;
+}
+function kvPut(k,v){return new Promise(res=>{try{
+  const o=indexedDB.open('pg',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res();
+  o.onsuccess=()=>{try{const tx=o.result.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}};
+}catch(e){res()}})}
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function getSub(){if(!swReg)return null;try{return await swReg.pushManager.getSubscription()}catch(e){return null}}
+async function refreshPush(){
+  if(!canPush||!swReg)pushState=isIOS&&!standalone?'ios':'none';
+  else if(Notification.permission==='denied')pushState='denied';
+  else pushState=(await getSub())?'on':'off';
+  renderRem();if(cur)renderRemBox();
+}
+async function syncServer(){
+  const sub=await getSub();if(!sub)return;
+  const res=await fetch(API+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    endpoint:sub.endpoint,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    reminders:rems.map(r=>({t:r.t,d:r.d,s:r.s,e:r.e||null}))})});
+  if(!res.ok)throw new Error('sync '+res.status);
+}
+async function saveRems(){
+  try{localStorage.setItem(LS,JSON.stringify(rems))}catch(e){}
+  renderRem();if(cur)renderRemBox();
+  await kvPut('reminders',rems.map(r=>({n:BY[r.pid].name,t:r.t,d:r.d,s:r.s,e:r.e||null})));
+  try{await syncServer();syncErr=false}catch(e){syncErr=true}
+  renderRem();
+}
+const u8=b=>Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function enablePush(){
+  remMsg='';
+  try{
+    const p=await Notification.requestPermission();
+    if(p==='granted'){await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});await saveRems()}
+  }catch(e){remMsg='לא הצלחנו להפעיל התראות במכשיר הזה. נסו שוב, או בדקו שההתראות מותרות בהגדרות.'}
+  await refreshPush();
+}
+async function testPush(){
+  const sub=await getSub();if(!sub)return;
+  await kvPut('test',Date.now());
+  try{
+    const r=await fetch(API+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});
+    const j=await r.json();
+    remMsg=j.ok?'נשלחה התראת בדיקה. היא אמורה להופיע בתוך כמה שניות.':r.status===404?'כדי לשלוח בדיקה צריך לשמור קודם תזכורת אחת לפחות.':'השליחה נכשלה (קוד '+(j.status||r.status)+'). נסו לכבות ולהפעיל את ההתראות מחדש.';
+  }catch(e){remMsg='אין חיבור לשרת התזכורות. בדקו את החיבור לאינטרנט ונסו שוב.'}
+  renderRem();
+}
+function delBtn(id){return `<button type="button" class="del${pendingDel===id?' sure':''}" data-del="${id}">${pendingDel===id?'לחצו שוב למחיקה':'מחיקה'}</button>`}
+function renderRem(){
+  const el=$('#rem-body');if(!el)return;
+  let s='';
+  if(pushState==='ios')s+=`<div class="box"><h3>קודם מתקינים למסך הבית</h3><ol class="steps"><li><span>פותחים את האתר ב-Safari.</span></li><li><span>לוחצים על כפתור השיתוף ובוחרים “הוסף למסך הבית”.</span></li><li><span>פותחים את האפליקציה מהאייקון החדש וחוזרים למסך הזה.</span></li></ol><p class="sub">באייפון, התראות מגיעות רק מאפליקציה שהותקנה למסך הבית (iOS 16.4 ומעלה).</p></div>`;
+  else if(pushState==='none')s+=`<div class="box"><h3>הדפדפן הזה לא תומך בהתראות</h3><p style="margin:0">אפשר לשמור תזכורות ולראות כאן מתי הפעם הבאה, אבל התראה לא תקפוץ. כדי לקבל התראות פותחים את האתר ב-Chrome באנדרואיד, או מתקינים אותו למסך הבית באייפון.</p></div>`;
+  else if(pushState==='denied')s+=`<div class="box"><h3>ההתראות חסומות</h3><p style="margin:0">מתירים התראות לאתר הזה בהגדרות הדפדפן או המכשיר, ואז חוזרים למסך הזה.</p></div>`;
+  else if(pushState==='off')s+=`<div class="box"><h3>ההתראות כבויות במכשיר הזה</h3><p>כדי שתזכורת תקפוץ גם כשהאפליקציה סגורה, מפעילים התראות פעם אחת.</p><button type="button" class="toprep alt" id="pushon">הפעלת התראות</button></div>`;
+  else if(pushState==='on')s+=`<div class="box ok"><h3>ההתראות פעילות במכשיר הזה</h3><button type="button" class="btn2" id="pushtest">שליחת התראת בדיקה</button></div>`;
+  if(remMsg)s+=`<div class="msg" role="status">${esc(remMsg)}</div>`;
+  if(syncErr)s+=`<div class="note" style="margin:0">התזכורות נשמרו בטלפון, אבל לא הצלחנו לעדכן את שרת ההתראות. פתחו שוב את המסך כשיש חיבור לאינטרנט.</div>`;
+  if(rems.length)s+=rems.map(r=>{const p=BY[r.pid];return `<div class="box remc" style="--c:${color(p)}">
+      <button type="button" class="rn ltr" data-go="${p.id}">${esc(p.name)}</button>${delBtn(r.id)}
+      <div style="grid-column:1/-1"><b>${daysTxt(r.d)} ב-${r.t}</b></div>
+      <div class="nx" style="grid-column:1/-1">הפעם הבאה: ${nextTxt(r)}</div>
+      <div class="sm" style="grid-column:1/-1">התחלה: ${heDate(r.s)}${r.e?' · עד '+heDate(r.e):''}</div></div>`}).join('');
+  else s+=`<div class="box"><h3>עדיין אין תזכורות</h3><p>פותחים מוצר, לוחצים “התחלתי, להוסיף תזכורת”, ובוחרים שעה וימים.</p><button type="button" class="btn2" id="toproducts">לרשימת המוצרים</button></div>`;
+  s+=`<p class="foot" style="padding:4px 4px 0">התזכורות נשמרות במכשיר הזה בלבד. שרת ההתראות מקבל רק את שעות התזכורת ואת מזהה ההתראות של המכשיר; שמות המוצרים נשארים בטלפון.</p>`;
+  el.innerHTML=s;
+}
+function newForm(p){
+  const now=new Date();
+  return {pid:p.id,s:ymd(now),t:/שינה|בערב/.test(p.freq)?'22:00':'09:00',d:p.fc==='daily'?[0,1,2,3,4,5,6]:[now.getDay()],touched:false,err:''};
+}
+const cycleEnd=(p,s)=>{if(p.id!=='epithalon')return null;const d=fromYmd(s);d.setDate(d.getDate()+19);return ymd(d)};
+function renderRemBox(){
+  const box=$('#rembox');if(!box||!cur||cur.gear)return;
+  const mine=rems.filter(r=>r.pid===cur.id);
+  let s=`<div class="box"><h3>תזכורת</h3>`;
+  mine.forEach(r=>s+=`<div class="remline"><div><b>${daysTxt(r.d)} ב-${r.t}</b><span>הפעם הבאה: ${nextTxt(r)}</span></div>${delBtn(r.id)}</div>`);
+  if(form&&form.pid===cur.id){
+    const end=cycleEnd(cur,form.s);
+    s+=`<div class="rform"><div class="lb">לפי המדריך: ${esc(cur.freq)}</div>
+      <div class="frow"><label for="rem-s">מתי התחלתי</label><input type="date" id="rem-s" value="${form.s}"></div>
+      <div class="frow"><label for="rem-t">שעת התזכורת</label><input type="time" id="rem-t" value="${form.t}"></div>
+      <div><span class="lb">באילו ימים</span><div class="dayrow">${DAYS.map((d,i)=>`<button type="button" data-day="${i}" aria-pressed="${form.d.includes(i)}">${d}</button>`).join('')}</div></div>
+      ${end?`<div class="lb">המחזור במדריך נמשך 20 ימים. התזכורת תסתיים אוטומטית ב-${heDate(end)}.</div>`:''}
+      ${form.err?`<div class="note" style="margin:0">${form.err}</div>`:''}
+      <div class="frow2"><button type="button" class="pri" id="remsave">שמירת התזכורת</button><button type="button" id="remcancel">ביטול</button></div></div>`;
+  }else s+=`<button type="button" class="toprep alt" id="remadd">${mine.length?'הוספת תזכורת נוספת':'התחלתי, להוסיף תזכורת'}</button>`;
+  if(mine.length&&pushState!=='on')s+=`<p class="sub">כדי שההתראה תקפוץ בזמן, מפעילים התראות ב<button type="button" class="lnk" data-tab="reminders">מסך התזכורות</button>.</p>`;
+  box.innerHTML=s+`</div>`;
+}
+function remClick(b){
+  if(b.id==='remadd'){form=newForm(cur);renderRemBox();return true}
+  if(b.id==='remcancel'){form=null;renderRemBox();return true}
+  if(b.dataset.day!=null&&form){const i=+b.dataset.day;form.d=form.d.includes(i)?form.d.filter(x=>x!==i):[...form.d,i];form.touched=true;form.err='';renderRemBox();return true}
+  if(b.id==='remsave'&&form){
+    if(!form.d.length){form.err='בוחרים לפחות יום אחד.';renderRemBox();return true}
+    if(!/^\d\d:\d\d$/.test(form.t)||!/^\d{4}-\d\d-\d\d$/.test(form.s)){form.err='ממלאים תאריך התחלה ושעה.';renderRemBox();return true}
+    rems.push({id:Date.now().toString(36),pid:form.pid,t:form.t,d:[...form.d].sort(),s:form.s,e:cycleEnd(cur,form.s)});
+    form=null;saveRems();return true}
+  if(b.dataset.del){
+    if(pendingDel!==b.dataset.del){pendingDel=b.dataset.del;renderRem();if(cur)renderRemBox();setTimeout(()=>{if(pendingDel){pendingDel=null;renderRem();if(cur)renderRemBox()}},4000);return true}
+    rems=rems.filter(r=>r.id!==pendingDel);pendingDel=null;saveRems();return true}
+  if(b.dataset.tab){location.hash=b.dataset.tab;return true}
+  if(b.id==='pushon'){enablePush();return true}
+  if(b.id==='pushtest'){testPush();return true}
+  if(b.id==='toproducts'){location.hash='products';return true}
+  return false;
+}
+$('#detail').addEventListener('change',e=>{
+  if(!form)return;
+  if(e.target.id==='rem-t')form.t=e.target.value;
+  if(e.target.id==='rem-s'&&e.target.value){form.s=e.target.value;if(!form.touched&&cur.fc!=='daily')form.d=[fromYmd(form.s).getDay()];renderRemBox()}
+});
+$('#v-rem').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go&&b.classList.contains('rn')){location.hash='p-'+b.dataset.go;return}remClick(b)});
+if(canPush&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async r=>{swReg=r;await refreshPush();
+    if(pushState==='on'){await kvPut('reminders',rems.map(x=>({n:BY[x.pid].name,t:x.t,d:x.d,s:x.s,e:x.e||null})));try{await syncServer()}catch(e){}}
+  }).catch(()=>refreshPush());
+}else refreshPush();
+
 /* ---------- routing ---------- */
 let lastTab='list';
 function showTab(t){
-  lastTab=t;$('#detail').classList.remove('open');
-  $('#v-list').hidden=t!=='list';$('#v-prep').hidden=t!=='prep';
-  $('#t-list').toggleAttribute('aria-current',t==='list');$('#t-prep').toggleAttribute('aria-current',t==='prep');
-  if(t==='list')$('#t-list').setAttribute('aria-current','page');else $('#t-prep').setAttribute('aria-current','page');
+  lastTab=t;cur=null;form=null;$('#detail').classList.remove('open');
+  for(const k of ['list','prep','rem']){$('#v-'+k).hidden=t!==k;const b=$('#t-'+k);if(t===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  if(t==='rem')renderRem();
 }
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith('p-'))openProduct(h.slice(2));
-  else showTab(h==='prep'?'prep':'list');
+  else showTab(h==='prep'?'prep':h==='reminders'?'rem':'list');
 }
 $('#t-list').onclick=()=>{location.hash='products';showTab('list')};
 $('#t-prep').onclick=()=>{location.hash='prep';showTab('prep')};
+$('#t-rem').onclick=()=>{location.hash='reminders';showTab('rem')};
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){location.hash='p-'+c.dataset.id;return}if(e.target.id==='clear2')clearAll()});
 $('#q').addEventListener('input',e=>{state.q=e.target.value;renderList()});
 $('#qx').onclick=()=>{state.q='';$('#q').value='';renderList();$('#q').focus()};
