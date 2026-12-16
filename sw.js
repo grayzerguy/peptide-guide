@@ -1,5 +1,5 @@
 // Service worker: shows reminder notifications and keeps the app available offline.
-const CACHE = 'pg-v1';
+const CACHE = 'pg-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -56,7 +56,7 @@ self.addEventListener('push', (e) => {
       body = 'התראת בדיקה: ההתראות עובדות במכשיר הזה.';
     }
     await self.registration.showNotification(title, {
-      body, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'he', dir: 'rtl', tag: 'pg-reminder', renotify: true,
+      body, icon: 'app-192.png', badge: 'badge.png', lang: 'he', dir: 'rtl', tag: 'pg-reminder', renotify: true,
     });
   })());
 });
