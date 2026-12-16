@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך הפפטידים</title>
+<meta name="claude:search" content="אפליקציית נייד בעברית שמציגה את מדריך המוצרים של Peptide Center: למה כל פפטיד משמש, כמות המים להכנה, טבלת חישוב וסימון במזרק, דוגמאות שימוש, תופעות ושילובים. אפשר לחפש לפי שם ולסנן לפי מטרה ותדירות. כולל מזרק מונפש ומדריך הכנה בשמונה שלבים עם אנימציות. Peptide guide, reconstitution, dosing reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one-column phone shell, sticky search + chips, product sheet slides over the list, bottom tabs */
+  --bg:#EDF1F2; --surface:#FFFFFF; --surface-2:#F6F8F9; --ink:#0F1F2A; --muted:#566772; --line:#D6DEE2;
+  --accent:#1456C8; --accent-soft:#E2EBFB; --on-accent:#FFFFFF; --liquid:#8FCBEA; --glass:#C9D6DC;
+  --warn:#A14A00; --warn-soft:#FFF1DE;
+  --display:"Rubik","Heebo","Arial Hebrew",Arial,sans-serif;
+  --body:"Heebo","Arial Hebrew",Arial,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0B1317; --surface:#141F26; --surface-2:#1A2830; --ink:#E9EFF2; --muted:#94A5AF; --line:#27363F;
+    --accent:#78A9FF; --accent-soft:#182B47; --on-accent:#08131F; --liquid:#4E9CC4; --glass:#3A4B55;
+    --warn:#FFB866; --warn-soft:#33230F;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1317; --surface:#141F26; --surface-2:#1A2830; --ink:#E9EFF2; --muted:#94A5AF; --line:#27363F;
+  --accent:#78A9FF; --accent-soft:#182B47; --on-accent:#08131F; --liquid:#4E9CC4; --glass:#3A4B55;
+  --warn:#FFB866; --warn-soft:#33230F;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+.view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view[hidden]{display:none}
+
+/* header */
+.top{padding:18px 16px 6px}
+.top h1{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;margin:0;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid transparent}
+.sticky.stuck{border-color:var(--line)}
+.search{margin:0 16px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:0 12px;height:48px}
+.search:focus-within{border-color:var(--accent)}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:var(--ink);outline:none;height:100%}
+.search input::placeholder{color:var(--muted)}
+.search button{border:0;background:var(--surface-2);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.freq .chip{padding:5px 11px;font-size:13px;border-style:dashed}
+.chips.freq .chip[aria-pressed="true"]{border-style:solid;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.count{padding:10px 16px 4px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.count button{border:0;background:none;color:var(--accent);font-weight:700;padding:4px}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:10px;padding:6px 16px 24px}
+.card{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;width:100%;animation:rise .35s both}
+.card:active{transform:scale(.985)}
+@keyframes rise{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+.card .nm{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2;display:block;text-align:right}
+.card .sb{font-size:13px;color:var(--muted)}
+.card .tg{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12.5px;background:var(--surface-2);border-radius:8px;padding:2px 8px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pill.f{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.card .go{color:var(--muted)}
+.empty{margin:28px 16px;text-align:center;color:var(--muted)}
+.empty button{margin-top:10px;border:0;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:10px 18px;font-weight:700}
+.foot{padding:4px 20px 28px;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* mini vial icon */
+.vi .g{fill:none;stroke:var(--glass);stroke-width:2}
+.vi .st{fill:var(--glass)}
+
+/* bottom nav */
+.nav{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+.nav button{border:0;background:none;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+
+/* detail */
+.detail{position:absolute;inset:0;z-index:20;background:var(--bg);overflow-y:auto;transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.detail.open{transform:none;visibility:visible}
+.dbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.dbar button{border:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:500}
+.dbar span{font-size:13px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.dbody{padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.hero h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;margin:0;text-align:right}
+.hero .sb{color:var(--muted);font-size:15px;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:13px;font-weight:500;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 45%,var(--surface))}
+.hero p{margin:12px 0 0}
+.focus{margin-top:10px;padding:10px 12px;border-inline-start:4px solid var(--c);background:var(--surface);border-radius:4px 12px 12px 4px;font-weight:500}
+.focus b{color:var(--muted);font-weight:500;font-size:13px;display:block}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.box h3{font-family:var(--display);font-size:17px;font-weight:700;margin:0 0 10px}
+.box .hint{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:72px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 8px;font-weight:700;font-variant-numeric:tabular-nums}
+.seg button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pick{display:flex;flex-direction:column;gap:12px}
+.pick label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.stats dl{margin:0;display:grid;gap:8px}
+.stats dt{font-size:12.5px;color:var(--muted)}
+.stats dd{margin:0;font-weight:700;font-size:16px}
+.vial .gl{fill:none;stroke:var(--glass);stroke-width:2.5}
+.vial .st{fill:var(--glass)}
+.vial .lq{fill:var(--liquid);transform-box:fill-box;transform-origin:bottom;transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+.vial .pw{fill:var(--muted);opacity:.55}
+.note{margin-top:10px;font-size:14px;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 10px;font-weight:500}
+.syr{direction:ltr;margin:10px 0 2px}
+.syr svg{width:100%;height:auto;display:block}
+.syr .brl{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.6}
+.syr .liq{fill:var(--liquid);transform-box:fill-box;transform-origin:left;transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+.syr .plg{transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+.syr .rub{fill:var(--ink)}
+.syr .rod{fill:var(--glass)}
+.syr .tk{stroke:var(--muted);stroke-width:1}
+.syr text{fill:var(--muted);font:500 11px var(--body)}
+.syr .ndl{stroke:var(--muted);stroke-width:2}
+.read{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
+.read .iu{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.read .iu small{font-size:17px;font-weight:700;margin-inline-start:4px}
+.read .what{font-size:14px;color:var(--muted);text-align:left}
+.read .what b{display:block;color:var(--ink);font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-top:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:13px;border-top:0}
+tr.on td{background:var(--accent-soft);font-weight:700}
+td small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--display);font-weight:700;color:var(--accent);font-size:14px;padding-top:2px}
+ul.feel{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+ul.feel li{display:flex;gap:9px;align-items:flex-start}
+ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:9px}
+.sub{font-size:14px;color:var(--muted);margin:10px 0 0}
+.sides{display:flex;flex-wrap:wrap;gap:6px}
+.sides span{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links button{border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.danger{background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:12px 14px;font-weight:500}
+.toprep{border:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px;font-weight:700;width:100%}
+
+/* prep */
+.stage{margin:8px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.scene{background:var(--surface-2);direction:ltr}
+.scene svg{display:block;width:100%;height:auto;max-height:230px}
+.stage .txt{padding:14px 16px 6px;min-height:150px}
+.stage .no{font-family:var(--display);font-weight:800;color:var(--accent);font-size:14px}
+.stage h3{font-family:var(--display);font-size:22px;margin:2px 0 6px}
+.stage p{margin:0}
+.ctl{display:flex;align-items:center;gap:10px;padding:8px 12px 14px}
+.ctl button{border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;height:44px;padding:0 16px;font-weight:700}
+.ctl button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ctl button:disabled{opacity:.4}
+.dots{flex:1;display:flex;justify-content:center;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent);width:18px;border-radius:4px}
+.video{margin:12px 16px 0;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px;font-weight:700;text-decoration:none}
+.video.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);margin-top:8px;font-size:14.5px;text-align:center}
+.h2{font-family:var(--display);font-size:17px;margin:22px 16px 8px}
+.allsteps{display:grid;gap:8px;padding:0 16px 10px}
+.allsteps button{display:grid;grid-template-columns:34px 1fr;gap:10px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.allsteps button[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.allsteps b{font-family:var(--display);color:var(--accent)}
+.allsteps strong{display:block}
+.allsteps span{font-size:14px;color:var(--muted)}
+.tip{margin:8px 16px 28px;background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:14.5px}
+
+/* scene drawing + motion */
+.sc .gl{fill:none;stroke:var(--muted);stroke-width:2.2}
+.sc .st{fill:var(--muted)}
+.sc .lq{fill:var(--liquid)}
+.sc .pw{fill:var(--muted);opacity:.6}
+.sc .ln{stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round}
+.sc .ac{fill:var(--accent)}
+.sc .acl{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sc text{fill:var(--ink);font:700 15px var(--body)}
+.sc .fb{transform-box:fill-box}
+.a-tw{animation:tw 1.8s ease-in-out infinite;transform-origin:center}
+.a-tw.d2{animation-delay:.5s}.a-tw.d3{animation-delay:1s}
+@keyframes tw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
+.a-merc{transform-origin:bottom;animation:merc 3.2s ease-in-out infinite}
+@keyframes merc{0%,10%{transform:scaleY(.25)}70%,100%{transform:scaleY(1)}}
+.a-cap{animation:cap 2.6s ease-in-out infinite}
+.a-cap.d2{animation-delay:.35s}
+@keyframes cap{0%,15%{transform:none;opacity:1}60%{transform:translate(8px,-34px) rotate(18deg);opacity:1}85%,100%{transform:translate(14px,-40px) rotate(24deg);opacity:0}}
+.a-swab{animation:swab 1.5s ease-in-out infinite}
+@keyframes swab{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
+.a-evap{animation:evap 1.5s linear infinite}
+.a-evap.d2{animation-delay:.5s}.a-evap.d3{animation-delay:1s}
+@keyframes evap{from{transform:translateY(0);opacity:.9}to{transform:translateY(-16px);opacity:0}}
+.a-drop{animation:drop 1.4s ease-in infinite}
+.a-drop.d2{animation-delay:.7s}
+@keyframes drop{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+.a-fill{transform-origin:bottom;animation:fill 5s ease-out infinite}
+@keyframes fill{0%{transform:scaleY(.04)}80%,100%{transform:scaleY(1)}}
+.a-push{animation:push 5s ease-out infinite}
+@keyframes push{0%{transform:none}80%,100%{transform:translate(-13px,13px)}}
+.a-fade{animation:fade 5s ease-out infinite}
+@keyframes fade{0%,20%{opacity:.6}80%,100%{opacity:0}}
+.a-rock{transform-origin:50% 90%;animation:rock 2.6s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+.a-slosh{transform-origin:center;animation:slosh 2.6s ease-in-out infinite}
+@keyframes slosh{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.a-spin{transform-origin:center;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-cold{animation:cold 2.4s ease-in-out infinite}
+@keyframes cold{0%,100%{opacity:.35}50%{opacity:1}}
+.a-look{animation:look 4s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translate(-14px,-22px)}50%{transform:translate(6px,18px)}}
+.a-chk{stroke-dasharray:40;animation:chk 4s ease-in-out infinite}
+@keyframes chk{0%,45%{stroke-dashoffset:40}70%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="view" id="v-list">
+    <header class="top">
+      <h1>מדריך הפפטידים</h1>
+      <p>למה כל מוצר משמש, כמה מים מוסיפים, ואיך קוראים את הסימון במזרק.</p>
+    </header>
+    <div class="sticky" id="sticky">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="חיפוש: שם מוצר, מטרה או תחושה" aria-label="חיפוש מוצרים">
+        <button id="qx" type="button" aria-label="ניקוי החיפוש" hidden>✕</button>
+      </div>
+      <div class="chips" id="cats" role="group" aria-label="סינון לפי מטרה"></div>
+      <div class="chips freq" id="freqs" role="group" aria-label="סינון לפי תדירות"></div>
+    </div>
+    <div class="count"><span id="count"></span><button id="clear" type="button" hidden>ניקוי הסינון</button></div>
+    <div class="list" id="list"></div>
+    <p class="foot">המידע מבוסס על המדריך של Peptide Center (מהדורה עברית 01) ומוצג למטרות מידע בלבד. הוא אינו ייעוץ רפואי.</p>
+  </main>
+
+  <main class="view" id="v-prep" hidden>
+    <header class="top">
+      <h1>מדריך ההכנה</h1>
+      <p>שמונה שלבים, מהמשטח ועד המקרר. עובדים לאט ובעדינות.</p>
+    </header>
+    <section class="stage" aria-live="polite">
+      <div class="scene" id="scene"></div>
+      <div class="txt"><div class="no" id="sno"></div><h3 id="stitle"></h3><p id="stext"></p></div>
+      <div class="ctl">
+        <button type="button" id="prev">הקודם</button>
+        <div class="dots" id="dots"></div>
+        <button type="button" id="next" class="pri">הבא</button>
+      </div>
+    </section>
+    <a class="video" href="https://www.youtube.com/watch?v=b08QwxZW0Ig" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>לצפייה בסרטון ההדגמה</a>
+    <a class="video alt" href="https://www.fredhutch.org/en/education-training/patient-education/videos/subcutaneous-injections.html" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>סרטוני הדרכה להזרקה תת-עורית (Fred Hutch, באנגלית)</a>
+    <h2 class="h2">כל השלבים</h2>
+    <div class="allsteps" id="allsteps"></div>
+    <p class="tip"><b>לפני שמתחילים:</b> כמות המים משתנה בין מוצרים ובין גדלי בקבוקון. בודקים את הכמות המדויקת בעמוד המוצר לפני כל הכנה.</p>
+  </main>
+
+  <section class="detail" id="detail" aria-label="פרטי מוצר"></section>
+
+  <nav class="nav" aria-label="ניווט ראשי">
+    <button type="button" id="t-list" aria-current="page">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M9.5 6.5v2.2L7 11v8.5a2 2 0 002 2h6a2 2 0 002-2V11l-2.5-2.3V6.5"/><path d="M7 14.5h10"/></svg>
+      מוצרים
+    </button>
+    <button type="button" id="t-prep">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 01-12 0C6 9.9 12 3.5 12 3.5z"/><path d="M9.5 14.5a2.6 2.6 0 002.5 2.6"/></svg>
+      הכנה
+    </button>
+  </nav>
+</div>
+
+<script>
+const CATS={
+  weight:{t:'משקל והרכב גוף',c:'#D9622B'},
+  recovery:{t:'התאוששות ורקמות',c:'#2E8B6E'},
+  sleep:{t:'שינה',c:'#5B5BD6'},
+  gh:{t:'הורמון גדילה ושריר',c:'#B7791F'},
+  skin:{t:'עור ושיער',c:'#C2477A'},
+  energy:{t:'אנרגיה ומיטוכונדריה',c:'#C99A00'},
+  mind:{t:'פוקוס ורוגע',c:'#2A8FB8'},
+  libido:{t:'ליבידו והורמונים',c:'#B8324F'},
+  aging:{t:'אנטי-אייג׳ינג',c:'#7A5AC2'},
+  gut:{t:'עיכול ודלקת',c:'#6B8E23'},
+  gear:{t:'ציוד',c:'#6B7A85'}
+};
+const FREQS={daily:'שימוש יומי',weekly:'כמה פעמים בשבוע',need:'לפי הצורך'};
+const MG='מ״ג',MCG='מק״ג',ML='מ״ל';
+
+const P=[
+{id:'retatrutide',name:'Retatrutide',sub:'GLP-3 (R)',alias:'רטטרוטייד רטה reta glp',tags:['ירידה במשקל','שליטה ברעב','מטבוליזם'],cats:['weight'],fc:'weekly',freq:'פעם בשבוע',
+ desc:'פועל בשלושה מסלולים במקביל: GLP-1, GIP ו-Glucagon. המיקוד הוא הפחתת רעב, הגברת שובע ועזרה בצריכה של פחות מזון לאורך היום.',
+ focus:'פחות רעב. יותר שובע. צריכה מופחתת של מזון.',
+ feel:['פחות רעב','שובע מהיר יותר','פחות מחשבות על אוכל','פחות נשנושים'],feelNote:'לאורך זמן, הדבר יכול להתבטא בירידה משמעותית במשקל.',
+ sides:['בחילה','עצירות או שלשול','תחושת מלאות'],
+ combo:'בשיח על מטרות מטבוליות מופיעים שילובים עם MOTS-C או SS-31; במטרות הרכב גוף מופיע גם Tesamorelin.',links:['mots-c','ss-31','tesamorelin'],
+ v:[{n:1,mg:10,water:[1,2],rows:[['1 '+MG,1],['1.5 '+MG,1.5],['2 '+MG,2]],
+     use:['1 מ״ג פעם בשבוע למשך 2-4 שבועות. בהכנה של 1 מ״ל: 10 IU.','לאחר תקופת ההסתגלות: 1.5-2 מ״ג פעם בשבוע. בהכנה של 1 מ״ל: 15-20 IU.','בהמשך: עלייה הדרגתית בהתאם לאפקט ולסבילות. המטרה היא שליטה ברעב בלי למהר לכמות גבוהה.']},
+    {n:2,mg:20,water:[2],note:'2 מ״ל בלבד. אין להשתמש ב-1 מ״ל בבקבוקון של 20 מ״ג.',rows:[['1 '+MG,1],['1.5 '+MG,1.5],['2 '+MG,2]],
+     use:['1 מ״ג פעם בשבוע למשך 2-4 שבועות. בהכנה של 2 מ״ל: 10 IU.','לאחר תקופת ההסתגלות: 1.5-2 מ״ג פעם בשבוע, כלומר 15-20 IU באותה הכנה.','בהמשך: עלייה הדרגתית בהתאם לאפקט ולסבילות, עד לכמות שבה הרעב נשלט היטב.']},
+    {n:3,mg:30,water:[3],rows:[['1 '+MG,1],['1.5 '+MG,1.5],['2 '+MG,2]],
+     use:['1 מ״ג פעם בשבוע למשך 2-4 שבועות. בהכנה של 3 מ״ל: 10 IU.','לאחר תקופת ההסתגלות: 1.5-2 מ״ג פעם בשבוע, כלומר 15-20 IU באותה הכנה.','בהמשך: עלייה הדרגתית בהתאם לאפקט ולסבילות, עד לכמות שבה הרעב נשלט היטב.']}]},
+
+{id:'ghk-cu',name:'GHK-Cu',alias:'ג׳י אייץ׳ קיי נחושת copper',tags:['עור וקולגן','שיער','אנטי-אייג׳ינג'],cats:['skin','aging'],fc:'daily',freq:'כל יום',
+ desc:'פפטיד טבעי שקושר נחושת ומשתתף בתהליכים הקשורים ליצירת קולגן, אלסטין ותיקון רקמות. המיקוד שלו בעור, בשיער ובהתחדשות רקמות מחבר אותו גם לעולם האנטי-אייג׳ינג.',
+ focus:'נחושת, קולגן ומיקוד בעור ובשיער.',
+ feel:['לרוב אין תחושה מיידית','שיפור הדרגתי במראה העור','התאוששות טובה יותר','לעיתים שיפור בשיער'],feelNote:'זהו פפטיד שבו בדרך כלל מחפשים שינוי לאורך שבועות, לא אפקט שמרגישים מיד אחרי הזרקה.',
+ sides:['צריבה, אודם או תגובה מקומית'],
+ combo:'BPC-157 ו-TB-500 למיקוד בהתאוששות וברקמות; Glutathione למיקוד בעור ובאנטי-אוקסידנטים.',links:['bpc-157','tb-500','glutathione'],
+ v:[{n:4,mg:100,water:[3],note:'3 מ״ל בלבד.',rows:[['2 '+MG,2]],
+     use:['2 מ״ג בכל יום: 6 IU בהכנה של 3 מ״ל.','לאחר 8-12 שבועות: הפסקה של 4 שבועות.','לאחר ההפסקה: חזרה ל-2 מ״ג, 5 ימים בשבוע. המיקוד הוא שינוי הדרגתי לאורך זמן.']}]},
+
+{id:'bpc-157',name:'BPC-157',alias:'בי פי סי bpc157',tags:['התאוששות','גידים ומפרקים','מערכת העיכול'],cats:['recovery','gut'],fc:'daily',freq:'פעם ביום',
+ desc:'פפטיד סינתטי המבוסס על מקטע מחלבון קיבתי. הוא מזוהה בעיקר עם תחומי ההתאוששות, הגידים, הרקמות ומערכת העיכול.',
+ focus:'מיקוד בהתאוששות, ברקמות ובמערכת העיכול.',
+ feel:['פחות רגישות באזור פצוע','פחות נוקשות','התאוששות הדרגתית','לעיתים אין תחושה מיידית'],feelNote:'רוב השימושים שמדברים עליהם מתמקדים בשיפור הדרגתי לאורך שבועות.',
+ sides:['בדרך כלל נסבל היטב','תיתכן תגובה מקומית במקום ההזרקה'],
+ combo:'השילוב המוכר עם TB-500 נקרא לעיתים Wolverine Stack. GHK-Cu מופיע גם בהקשרים של רקמה ועור.',links:['tb-500','wolverine','ghk-cu'],
+ v:[{n:5,mg:10,water:[2],rows:[['500 '+MCG,0.5]],use:['500 מק״ג פעם ביום: 10 IU בהכנה של 2 מ״ל. זו הדוגמה היחידה שמוצגת למוצר זה.']},
+    {n:6,mg:20,water:[2],rows:[['500 '+MCG,0.5]],use:['500 מק״ג פעם ביום: 5 IU בהכנה של 2 מ״ל.']}]},
+
+{id:'tb-500',name:'TB-500',alias:'טי בי tb500 thymosin',tags:['התאוששות','גידים ושרירים','תנועה'],cats:['recovery'],fc:'weekly',freq:'פעמיים בשבוע',
+ desc:'פפטיד סינתטי הקשור ל-Thymosin Beta-4, חלבון המעורב בתנועת תאים ובתהליכי תיקון וריפוי של רקמות.',
+ focus:'תנועת תאים ותהליכי תיקון רקמות.',
+ feel:['פחות נוקשות','התאוששות טובה יותר','טווח תנועה נוח יותר','לרוב אפקט הדרגתי'],feelNote:'בדרך כלל לא מצפים לאפקט חד; המטרה היא שינוי הדרגתי בתחושת התאוששות ורקמות.',
+ sides:['בדרך כלל נסבל היטב','תיתכן תגובה מקומית במקום ההזרקה'],
+ combo:'השילוב המוכר הוא עם BPC-157. יחד הם מכונים לעיתים Wolverine Stack.',links:['bpc-157','wolverine'],
+ v:[{n:7,mg:10,water:[1,2],rows:[['2.5 '+MG,2.5]],use:['2.5 מ״ג פעמיים בשבוע, באותה כמות בכל אחת משתי הפעמים.','בהכנה של 1 מ״ל: 25 IU. בהכנה של 2 מ״ל: 50 IU.']},
+    {n:8,mg:20,water:[2],rows:[['2.5 '+MG,2.5]],use:['2.5 מ״ג פעמיים בשבוע, באותה כמות בכל אחת משתי הפעמים.','בהכנה של 2 מ״ל: 25 IU לכל שימוש.']}]},
+
+{id:'wolverine',name:'WOLVERINE STACK',alias:'וולברין סטאק bpc tb blend שילוב',tags:['התאוששות','גידים ומפרקים','רקמות'],cats:['recovery'],fc:'daily',freq:'פעם ביום',blend:true,
+ desc:'שני פפטידים באותו בקבוקון: BPC-157 ו-TB-500. השילוב מחבר בין שני רכיבים המזוהים עם התאוששות ותיקון רקמות, ביחס שווה של 1:1.',
+ focus:'שני רכיבים. יחס שווה. מיקוד בהתאוששות.',
+ feel:['פחות נוקשות','פחות רגישות באזור פצוע','התאוששות טובה יותר','שינוי הדרגתי'],feelNote:'בכל שאיבה מקבלים כמות שווה משני הפפטידים, ולכן חשוב להבין שהמינון של שניהם עולה יחד.',
+ sides:['בדרך כלל נסבל היטב','תיתכן תגובה מקומית במקום ההזרקה'],
+ combo:'זהו שילוב בפני עצמו. לעיתים מצרפים GHK-Cu כשממקדים את השימוש בעור, בקולגן וברקמות.',links:['ghk-cu'],
+ v:[{n:9,mg:20,water:[2],mix:'10 מ״ג BPC-157 + 10 מ״ג TB-500',rows:[['1 מ״ג מהתערובת',1,'500 מק״ג BPC-157 + 500 מק״ג TB-500']],
+     use:['1 מ״ג מהתערובת פעם ביום: 500 מק״ג BPC-157 ו-500 מק״ג TB-500.','בהכנה של 2 מ״ל: 10 IU. שני הרכיבים נמצאים ביחס 1:1 ועולים יחד בכל שאיבה.']}]},
+
+{id:'ipamorelin',name:'IPAMORELIN',alias:'איפמורלין איפא ipa',tags:['הורמון גדילה','שינה','התאוששות'],cats:['gh','sleep','recovery'],fc:'daily',freq:'לפני השינה; אפשר גם פעמיים ביום',
+ desc:'Ipamorelin מפעיל את קולטן הגרלין ומעודד שחרור של הורמון גדילה דרך מנגנון הייצור הטבעי של הגוף, במקום לספק GH חיצוני.',
+ focus:'עידוד GH טבעי, שינה והתאוששות.',
+ feel:['שינה עמוקה יותר','התאוששות טובה יותר','לעיתים רעב קל','לעיתים אין תחושה מיידית'],feelNote:'התחושה יכולה להיות עדינה; השינויים בשינה ובהתאוששות בדרך כלל בולטים יותר מאפקט מיידי.',
+ sides:['רעב','אגירת נוזלים קלה','תגובה מקומית'],
+ combo:'החיבור המוכר הוא עם CJC NO DAC. שני המסלולים משלימים זה את זה ומופיעים גם בבקבוקון המשולב.',links:['cjc','cjc-ipa'],
+ v:[{n:10,mg:10,water:[2],rows:[['200 '+MCG,0.2],['250 '+MCG,0.25],['300 '+MCG,0.3]],
+     use:['מינון התחלתי: 200 מק״ג לפני השינה, 4 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','אפשרות נוספת להרכב גוף: 250-300 מק״ג פעמיים ביום, בבוקר ולפני אימון. 5-6 IU בכל שימוש.']}]},
+
+{id:'cjc',name:'CJC NO DAC',alias:'סי ג׳יי סי cjc1295 mod grf',tags:['הורמון גדילה','שינה','התאוששות'],cats:['gh','sleep','recovery'],fc:'daily',freq:'לפני השינה; אפשר גם 2-3 פעמים ביום',
+ desc:'CJC NO DAC נותן אות הדומה ל-GHRH ומעודד את הגוף לשחרר יותר הורמון גדילה דרך מנגנון הייצור הטבעי שלו.',
+ focus:'אות דמוי GHRH לשחרור GH טבעי.',
+ feel:['שינה עמוקה יותר','התאוששות טובה יותר','לעיתים אין תחושה מיידית','השפעה הדרגתית'],feelNote:'השינויים בשינה ובהתאוששות בדרך כלל בולטים יותר מאפקט חד אחרי שימוש אחד.',
+ sides:['הסמקה','אגירת נוזלים קלה','תגובה מקומית'],
+ combo:'החיבור המוכר הוא עם IPAMORELIN. אותו צמד מופיע גם בבקבוקון המשולב CJC NO DAC + IPAMORELIN.',links:['ipamorelin','cjc-ipa'],
+ v:[{n:11,mg:10,water:[2],rows:[['100 '+MCG,0.1],['150 '+MCG,0.15],['200 '+MCG,0.2]],
+     use:['ברירת מחדל: 100-200 מק״ג לפני השינה, 2-4 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','אפשרות נוספת: 100 מק״ג פעמיים ביום, בבוקר ולפני השינה. 2 IU בכל שימוש.','להרכב גוף: 100-150 מק״ג 3 פעמים ביום, בבוקר, אחרי אימון ולפני השינה. 2-3 IU בכל שימוש.']}]},
+
+{id:'cjc-ipa',name:'CJC NO DAC + IPAMORELIN',alias:'סי ג׳יי סי איפמורלין blend שילוב',tags:['הורמון גדילה','שינה','התאוששות','אנטי-אייג׳ינג'],cats:['gh','sleep','recovery','aging'],fc:'daily',freq:'לפני השינה; אפשר גם פעמיים ביום',blend:true,
+ desc:'CJC NO DAC ו-Ipamorelin פועלים בשני מסלולים משלימים: אות דמוי GHRH והפעלת קולטן הגרלין. יחד הם מעודדים שחרור טבעי של GH. העלייה ב-GH וב-IGF-1 יכולה לתמוך בהתאוששות, בשימור ובבניית מסת שריר ובתהליכי אנטי-אייג׳ינג.',
+ focus:'שני מסלולים משלימים לשחרור GH טבעי.',
+ feel:['שינה עמוקה יותר','חלומות חיים יותר','התאוששות טובה יותר','לעיתים רעב קל'],feelNote:'התחושה יכולה להיות עדינה; השינויים בשינה ובהתאוששות בדרך כלל בולטים יותר מאפקט מיידי.',
+ sides:['רעב או הסמקה','אגירת נוזלים קלה','תגובה מקומית'],
+ combo:'זהו שילוב בפני עצמו. במטרות התאוששות מופיעים גם חיבורים עם BPC-157 או GHK-Cu.',links:['bpc-157','ghk-cu'],
+ v:[{n:12,mg:10,water:[3],mix:'5 מ״ג CJC NO DAC + 5 מ״ג IPAMORELIN',rows:[['400 מק״ג מהתערובת',0.4,'200 מק״ג CJC NO DAC + 200 מק״ג IPAMORELIN']],
+     use:['400 מק״ג מהתערובת לפני השינה: 200 מק״ג מכל רכיב, 12 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','אפשרות נוספת: אותה כמות פעמיים ביום, בבוקר ולפני השינה. גם מנת הערב לאחר כ-2 שעות ללא אוכל.']},
+    {n:13,mg:20,water:[3],mix:'10 מ״ג CJC NO DAC + 10 מ״ג IPAMORELIN',rows:[['400 מק״ג מהתערובת',0.4,'200 מק״ג CJC NO DAC + 200 מק״ג IPAMORELIN']],
+     use:['400 מק״ג מהתערובת לפני השינה: 200 מק״ג מכל רכיב, 6 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','אפשרות נוספת: אותה כמות פעמיים ביום, בבוקר ולפני השינה. גם מנת הערב לאחר כ-2 שעות ללא אוכל.']}]},
+
+{id:'tesamorelin',name:'Tesamorelin',alias:'טסמורלין טסה tesa',tags:['שומן ויסצרלי','הרכב גוף','IGF-1 / GH'],cats:['weight','gh'],fc:'daily',freq:'7 פעמים בשבוע; אפשר גם 5',
+ desc:'אנלוג של GHRH שמעודד את בלוטת יותרת המוח לשחרר GH שהגוף מייצר בעצמו. בהמשך הוא יכול להעלות גם IGF-1 ולתמוך בהתאוששות, בהרכב הגוף ובשימור ובבניית מסת שריר.',
+ focus:'GH טבעי, הרכב גוף ושימור מסת שריר.',
+ feel:['לעיתים שינה טובה יותר','התאוששות','פחות שומן בטני לאורך זמן','לעיתים אין תחושה מיידית'],feelNote:'ההשפעה על הרכב הגוף נמדדת לאורך שבועות וחודשים, לא לפי תחושה אחרי כל זריקה.',
+ sides:['אגירת נוזלים','תגובה מקומית','לעיתים נימול'],
+ combo:'במטרות הרכב גוף מופיע שילוב עם Retatrutide; במטרות התאוששות מופיע גם GHK-Cu.',links:['retatrutide','ghk-cu'],
+ v:[{n:14,mg:10,water:[1],rows:[['2 '+MG,2]],use:['2 מ״ג לפני השינה: 20 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','התדירות המוצגת: 7 לילות בשבוע. קיימת גם אפשרות של 5 לילות בשבוע.']},
+    {n:15,mg:20,water:[2],rows:[['2 '+MG,2]],use:['2 מ״ג לפני השינה: 20 IU. לאחר כ-2 שעות ללא אוכל; מים אפשר לשתות.','התדירות המוצגת: 7 לילות בשבוע. קיימת גם אפשרות של 5 לילות בשבוע.']}]},
+
+{id:'kisspeptin',name:'Kisspeptin',alias:'קיספפטין',tags:['FSH / LH','טסטוסטרון','פוריות','ליבידו'],cats:['libido'],fc:'weekly',freq:'1-3 פעמים בשבוע',
+ desc:'Kisspeptin מפעיל את KISS1R במוח ומעודד את מסלול GnRH, שמוביל לשחרור LH ו-FSH ולפעילות ציר הרבייה. בגברים, עלייה ב-LH יכולה לעודד ייצור של טסטוסטרון.',
+ focus:'אות למוח והפעלת ציר הרבייה.',
+ feel:['לעיתים עלייה בליבידו','תחושת אנרגיה','שינויים הורמונליים','לעיתים לא מרגישים מיד'],feelNote:'התגובה תלויה מאוד במצב ההורמונלי ובצורת השימוש; לא כולם מרגישים אפקט סובייקטיבי.',
+ sides:['כאב ראש','הסמקה או בחילה'],
+ combo:'במיקוד בליבידו מופיע לעיתים שילוב עם PT-141, שפועל במסלול אחר.',links:['pt-141'],
+ v:[{n:16,mg:10,water:[3],rows:[['200 '+MCG,0.2]],use:['200 מק״ג בכל שימוש, 1-3 פעמים בשבוע: 6 IU.','לאחר תקופה ניתן להעלות מעט את הכמות לפי הצורך. לא לעבור 3 שימושים בשבוע.']}]},
+
+{id:'kpv',name:'KPV',alias:'קיי פי וי',tags:['דלקת','מערכת העיכול','עור'],cats:['gut','skin'],fc:'daily',freq:'פעם ביום',
+ desc:'KPV הוא פפטיד קצר, Lys-Pro-Val, שמקורו ב-MSH. הוא מזוהה עם פעילות אנטי-דלקתית, בעיקר בהקשרים של המעי ומערכת העיכול, וגם של העור ומערכת החיסון.',
+ focus:'מיקוד אנטי-דלקתי במעי ובמערכת העיכול.',
+ feel:['פחות אי-נוחות דלקתית','פחות גירוי במערכת העיכול','לעיתים אין תחושה מיידית','השפעה עדינה והדרגתית'],
+ sides:['תגובה מקומית','אי-נוחות בבטן'],
+ combo:'BPC-157 למיקוד במערכת העיכול; GHK-Cu למיקוד בעור וברקמות.',links:['bpc-157','ghk-cu'],
+ v:[{n:17,mg:10,water:[2],rows:[['250 '+MCG,0.25],['500 '+MCG,0.5],['750 '+MCG,0.75]],
+     use:['בשבוע-שבועיים הראשונים: 250 מק״ג פעם ביום, 5 IU.','שלב שימוש נפוץ: 500 מק״ג פעם ביום, 10 IU.','משך נפוץ: 4-6 שבועות, ואז הערכה מחדש.']}]},
+
+{id:'dsip',name:'DSIP',alias:'די אס איי פי דסיפ',tags:['שינה','רוגע','התאוששות'],cats:['sleep','mind','recovery'],fc:'daily',freq:'בערב, לפני השינה',
+ desc:'נוירופפטיד המזוהה עם ויסות השינה ואיכותה. המיקוד הוא בשינה עמוקה ורציפה יותר; התגובה יכולה להשתנות מאדם לאדם.',
+ focus:'מיקוד באיכות השינה ובמחזור השינה.',
+ feel:['שינה רציפה יותר','הירדמות קלה יותר','פחות עייפות בבוקר אצל חלק מהאנשים','חלומות חיים יותר'],feelNote:'אצל חלק מרגישים השפעה באותו לילה, ואצל אחרים כמעט לא מרגישים שינוי.',
+ sides:['כאב ראש','חלומות חזקים'],
+ combo:'Selank כשיש גם מתח וחרדה; Epithalon למיקוד בשינה ובקצב היממה.',links:['selank','epithalon'],
+ v:[{n:18,mg:10,water:[3],rows:[['200 '+MCG,0.2],['300 '+MCG,0.3]],use:['200-300 מק״ג לפני השינה: 6-9 IU. זהו הטווח המוצג במדריך.']}]},
+
+{id:'selank',name:'SELANK',alias:'סלנק',tags:['רוגע','פוקוס','מתח'],cats:['mind'],fc:'need',freq:'לפי הצורך במהלך היום',
+ desc:'פפטיד נוירואקטיבי שפותח ברוסיה ומזוהה עם רוגע, מתח וקשב. הוא קשור לוויסות מערכות GABA ומסלולים של מוליכים עצביים.',
+ focus:'רוגע ופוקוס, בלי תחושת טשטוש משמעותית.',
+ feel:['פחות מתח','ראש שקט יותר','פוקוס רגוע','לרוב בלי תחושת “סטלה”'],feelNote:'אצל חלק האפקט מורגש תוך זמן קצר, ואצל אחרים נבנה לאורך מספר ימים.',
+ sides:['כאב ראש','עייפות קלה'],
+ combo:'Semax לפוקוס וערנות לצד הרוגע של Selank. במיקוד בשינה מופיע גם DSIP.',links:['semax','dsip'],
+ v:[{n:19,mg:10,water:[2],rows:[['500 '+MCG,0.5],['1 '+MG,1]],use:['500 מק״ג לשימוש: 10 IU.','אפשר לעלות עד 1 מ״ג לשימוש לפי ההרגשה: 20 IU.']}]},
+
+{id:'semax',name:'SEMAX',alias:'סמקס',tags:['פוקוס','זיכרון','ערנות'],cats:['mind'],fc:null,freq:'לרוב מוקדם יותר ביום',
+ desc:'פפטיד נוירואקטיבי שמקורו במקטע של ACTH ומזוהה עם קשב ותפקוד קוגניטיבי, לצד פעילות הקשורה ל-BDNF ולהגנה עצבית.',
+ focus:'פוקוס, ערנות ובהירות מחשבתית.',
+ feel:['פוקוס חד יותר','ערנות','בהירות מחשבתית','לעיתים מוטיבציה גבוהה יותר'],feelNote:'הוא נוטה להיות “מעורר” יותר מ-Selank ולכן בדרך כלל מתאים יותר לשעות היום.',
+ sides:['כאב ראש','אי-שקט'],
+ combo:'Selank לחיבור בין פוקוס לרוגע; NAD+ למיקוד באנרגיה ובקוגניציה.',links:['selank','nad'],
+ v:[{n:20,mg:10,water:[2],rows:[['500 '+MCG,0.5],['1 '+MG,1]],use:['500 מק״ג לשימוש: 10 IU.','אפשר לעלות עד 1 מ״ג לשימוש לפי ההרגשה: 20 IU.']}]},
+
+{id:'nad',name:'NAD+',alias:'נאד אן איי די nad',tags:['אנרגיה תאית','מיטוכונדריה','התאוששות'],cats:['energy','aging','recovery'],fc:'weekly',freq:'100-250 מ״ג בסך הכול בשבוע',freqLabel:'כמות שבועית בדוגמה',useTitle:'דוגמאות לחלוקה שבועית',rowHead:'מנה בודדת',
+ desc:'קו-אנזים מרכזי בתאים, המעורב ביצירת אנרגיה, בתגובות חמצון-חיזור, בתיקון DNA ובפעילות של אנזימים כמו sirtuins.',
+ focus:'אנרגיה תאית, תיקון DNA ואנטי-אייג׳ינג.',
+ feel:['לעיתים יותר אנרגיה','בהירות מחשבתית','פחות עייפות','לעיתים אין תחושה מיידית'],feelNote:'במינונים גבוהים או בהזלפה מהירה לווריד יכולים להופיע בחילה, לחץ בחזה או התכווצויות; תת-עורי בדרך כלל משתמש בנפחים קטנים יותר.',
+ sides:['בחילה','צריבה מקומית'],
+ combo:'SS-31 ו-MOTS-C למיקוד מיטוכונדריאלי; Glutathione למיקוד באנטי-אוקסידנטים.',links:['ss-31','mots-c','glutathione'],
+ v:[{n:21,mg:1000,water:[4,5],rows:[['25 '+MG,25],['50 '+MG,50]],
+     use:['100 מ״ג בשבוע: לדוגמה, 25 מ״ג ב-4 שימושים.','150-200 מ״ג בשבוע: לדוגמה, 50 מ״ג ב-3-4 שימושים.','250 מ״ג בשבוע: לדוגמה, 50 מ״ג ב-5 שימושים.']}]},
+
+{id:'glutathione',name:'Glutathione',alias:'גלוטתיון גלוטטיון',tags:['אנטי-אוקסידנט','כבד','עור'],cats:['skin','aging'],fc:'weekly',freq:'פעם או פעמיים בשבוע',rowHead:'חלוקה',calcHint:'מזרק 50 IU. הסימון מתייחס לכל שימוש בנפרד.',
+ desc:'אחד האנטי-אוקסידנטים המרכזיים בגוף. מסייע בנטרול רדיקלים חופשיים ומשתתף בתהליכי הגנה תאית ופינוי תרכובות בכבד.',
+ focus:'הגנה תאית ומיקוד בנזק חמצוני.',
+ feel:['לרוב אין אפקט מיידי','לעיתים התאוששות טובה יותר','עור אחיד יותר לאורך זמן','תמיכה מול נזק חמצוני'],feelNote:'בדרך כלל מעריכים אותו לפי שינוי מצטבר ולא לפי תחושה אחרי שימוש אחד.',
+ sides:['תגובה מקומית','בחילה'],
+ combo:'NAD+ לתמיכה תאית; GHK-Cu כשממקדים את השימוש בעור ובקולגן.',links:['nad','ghk-cu'],
+ v:[{n:22,mg:1500,water:[4,5],rows:[['150 מ״ג × 1',150,'סה״כ שבועי: 150 מ״ג'],['100 מ״ג × 2',100,'סה״כ שבועי: 200 מ״ג'],['125 מ״ג × 2',125,'סה״כ שבועי: 250 מ״ג']],
+     use:['סה״כ שבועי: 150-250 מ״ג.','150 מ״ג אפשר לקחת בפעם אחת. 200-250 מ״ג בשבוע מפוצלים לשני שימושים.','כך כל שאיבה נשארת עד 50 IU במזרק, בהתאם לריכוז.']}]},
+
+{id:'mt-2',name:'MT-2',alias:'מלנוטן melanotan mt2 אם טי',tags:['שיזוף','פיגמנטציה','ליבידו'],cats:['skin','libido'],fc:'weekly',freq:'2-3 פעמים בשבוע',
+ desc:'מפעיל קולטני melanocortin ומגביר יצירת מלנין, ולכן מזוהה עם שיזוף ופיגמנטציה. במקביל, הוא יכול להשפיע גם על החשק המיני ועל הזקפה.',
+ focus:'מלנין, פיגמנטציה ולעיתים גם ליבידו.',
+ feel:['שיזוף מהיר יותר עם UV','בחילה או פיהוק בתחילה','הכהיית נמשים ושומות','ליבידו מוגבר'],feelNote:'הבחילה והפיהוקים יכולים להופיע מהר; שינוי בגוון העור מצטבר לאורך ימים ושבועות ובחשיפה ל-UV.',
+ sides:['בחילה','הסמקה','הכהיית נמשים או שומות'],
+ combo:'בדרך כלל מופיע לבדו. אין צורך בשילוב נוסף כדי לקבל את אפקט השיזוף המתואר.',links:[],
+ v:[{n:23,mg:10,water:[3],rows:[['200 '+MCG,0.2]],use:['200 מק״ג, 2-3 פעמים בשבוע: 6 IU בהכנה של 3 מ״ל.','המיקוד הוא בתדירות מרווחת ובהימנעות מעלייה מהירה בכמות.']}]},
+
+{id:'epithalon',name:'Epithalon',alias:'אפיתלון אפיטלון epitalon',tags:['אנטי-אייג׳ינג','קצב יממה','שינה'],cats:['aging','sleep'],fc:'daily',freq:'פעם ביום, במשך 20 ימים',calcHint:'דוגמאות החישוב לפי כמות המים המוצגת.',
+ desc:'Epithalon מזוהה עם קצב היממה, מלטונין ותהליכים הקשורים להזדקנות. המיקוד שלו הוא במחזורי שימוש קצרים כחלק מעולם האנטי-אייג׳ינג וה-longevity.',
+ focus:'קצב יממה ומיקוד ארוך טווח.',
+ feel:['לרוב אין תחושה מיידית','שינה מסודרת יותר אצל חלק','שינוי עדין באנרגיה','מיקוד ארוך טווח'],feelNote:'הוא מוצג בדרך כלל כמחזור קצר ולא כחומר שנלקח ברצף כל השנה.',
+ sides:['כאב ראש','תגובה מקומית'],
+ combo:'DSIP למיקוד בשינה ובקצב היממה; NAD+ למיקוד כללי יותר ב-longevity.',links:['dsip','nad'],
+ v:[{n:24,mg:10,water:[1,2],rows:[['0.5 '+MG,0.5]],use:['0.5 מ״ג פעם ביום במשך 20 ימים רצופים. 5 IU עם 1 מ״ל, או 10 IU עם 2 מ״ל.','לאחר 20 ימים: הפסקה של לפחות 2-3 חודשים לפני מחזור נוסף.']}]},
+
+{id:'mots-c',name:'MOTS-C',alias:'מוטס סי motsc',tags:['מיטוכונדריה','אנרגיה','מטבוליזם'],cats:['energy','weight'],fc:'weekly',freq:'פעמיים או 3 פעמים בשבוע',
+ desc:'פפטיד שמקורו במיטוכונדריה, הקשור למסלולי AMPK, להסתגלות לעקה מטבולית, לרגישות לאינסולין וליכולת מאמץ.',
+ focus:'מיטוכונדריה, מטבוליזם ויכולת מאמץ.',
+ feel:['יותר אנרגיה באימון','סיבולת טובה יותר','התאוששות','לעיתים אפקט עדין בלבד'],feelNote:'הוא מזוהה יותר עם “אנרגיה מטבולית” ויכולת מאמץ מאשר עם תחושת סטימולנט.',
+ sides:['אודם או גרד מקומי','בחילה קלה'],
+ combo:'החיבור הנפוץ הוא עם NAD+ ו-SS-31 במטרות של תמיכה מיטוכונדריאלית ואנרגיה.',links:['nad','ss-31'],
+ v:[{n:25,mg:40,water:[2],note:'במסמך המקורי מומלץ להשתמש ב-SS-31 במשך חודש לפחות לפני התחלת MOTS-C.',rows:[['2.5 '+MG,2.5],['4 '+MG,4],['8 '+MG,8]],
+     use:['בשבועיים הראשונים: 2.5 מ״ג בכל שימוש, פעמיים או 3 פעמים בשבוע. 12.5 IU.','לאחר כשבועיים: ניתן לעלות ל-4-8 מ״ג בכל שימוש, פעמיים או 3 פעמים בשבוע. 20-40 IU.']}]},
+
+{id:'ss-31',name:'SS-31',sub:'Elamipretide',alias:'אס אס אלמיפרטייד ss31',tags:['מיטוכונדריה','אנרגיה','התאוששות'],cats:['energy','recovery'],fc:'daily',freq:'5-7 פעמים בשבוע',
+ desc:'פפטיד המכוון לממברנה הפנימית של המיטוכונדריה ונקשר ל-cardiolipin. המיקוד הוא ביציבות הממברנה וביעילות האנרגטית של התא.',
+ focus:'מיקוד באנרגיה תאית, בסיבולת ובהתאוששות.',
+ feel:['פחות עייפות אצל חלק','יותר סיבולת','התאוששות טובה יותר','שינוי הדרגתי'],feelNote:'השינוי עשוי להיות הדרגתי. אין הוכחה קלינית מבוססת לכך שהוא מתקן Long COVID; זה אינו טיפול מוכח למצב זה.',
+ sides:['תגובה מקומית','לעיתים כאב ראש'],
+ combo:'בשיח המיטוכונדריאלי מופיע לרוב לצד NAD+ ו-MOTS-C.',links:['nad','mots-c'],
+ v:[{n:26,mg:50,water:[2],rows:[['2.5 '+MG,2.5],['5 '+MG,5],['10 '+MG,10]],use:['2.5 מ״ג בכל שימוש: 10 IU.','אפשר להשתמש ב-5 מ״ג: 20 IU, בתדירות של 5-7 פעמים בשבוע.','לאחר מספר שבועות מעריכים את האפקט והסבילות.']},
+    {n:27,mg:100,water:[2],rows:[['2.5 '+MG,2.5],['5 '+MG,5],['10 '+MG,10]],use:['2.5 מ״ג בכל שימוש: 5 IU.','אפשר להשתמש ב-5 מ״ג: 10 IU, בתדירות של 5-7 פעמים בשבוע.','לאחר מספר שבועות מעריכים את האפקט והסבילות.']}]},
+
+{id:'glow',name:'GLOW',alias:'גלואו blend שילוב ghk bpc tb',tags:['עור וקולגן','שיער','רקמות'],cats:['skin','recovery'],fc:'daily',freq:'פעם ביום בדוגמה',blend:true,calcTitle:'פירוט התערובת',calcHint:'פירוט הרכיבים לפי הכנה עם 3 מ״ל מים.',rowHead:'GHK-Cu',useTitle:'דוגמת חישוב',
+ desc:'שלושה רכיבים בבקבוקון אחד: GHK-Cu, BPC-157 ו-TB-500. השילוב מחבר מיקוד בעור, בקולגן ובשיער עם מיקוד בהתאוששות וברקמות.',
+ focus:'שלושה רכיבים לעור, לקולגן ולרקמות.',
+ feel:['שיפור הדרגתי במראה העור','התאוששות טובה יותר','פחות נוקשות','לעיתים שיפור בשיער'],feelNote:'זהו שילוב שבו בדרך כלל מחפשים שינוי מצטבר לאורך שבועות, ולא אפקט חד מיד אחרי שימוש.',
+ sides:['צריבה, אודם או תגובה מקומית'],
+ combo:'זהו Blend בפני עצמו. שלושת הרכיבים כבר נמצאים בבקבוקון, ואין צורך להוסיף מוצר כדי לקבל אותם.',links:[],
+ v:[{n:28,mg:70,water:[3],mix:'50 מ״ג GHK-Cu + 10 מ״ג BPC-157 + 10 מ״ג TB-500',rows:[['1.67 מ״ג GHK-Cu',null,'0.33 מ״ג BPC-157 + 0.33 מ״ג TB-500',10],['2 מ״ג GHK-Cu',null,'0.4 מ״ג BPC-157 + 0.4 מ״ג TB-500',12]],
+     use:['12 IU נותנים 2 מ״ג GHK-Cu, לצד 0.4 מ״ג BPC-157 ו-0.4 מ״ג TB-500.','שלושת הרכיבים עולים יחד. החישוב מתייחס ליחס שבבקבוקון, ולא לרכיב אחד בנפרד.']}]},
+
+{id:'pt-141',name:'PT-141',sub:'Bremelanotide',alias:'פי טי ברמלנוטייד pt141',tags:['ליבידו','עוררות מינית','Melanocortin'],cats:['libido'],fc:'need',freq:'לפי צורך, עד 2-3 פעמים בשבוע',
+ desc:'PT-141 מפעיל קולטני melanocortin במוח ומשפיע על מסלולי החשק והעוררות המינית. בשונה מ-Viagra או Cialis, הפועלים בעיקר על זרימת הדם ומנגנון הזקפה, הוא פועל בעיקר דרך המוח ומערכת העצבים המרכזית.',
+ focus:'חשק ועוררות דרך מסלול melanocortin.',
+ feel:['עלייה בחשק המיני','עוררות חזקה יותר','השפעה תוך שעות','בחילה אצל חלק'],feelNote:'הגרסה התרופתית המאושרת מיועדת לנשים לפני גיל המעבר עם HSDD. שימוש בגברים אינו התוויה מאושרת.',
+ sides:['בחילה','הסמקה','עלייה זמנית בלחץ הדם'],
+ combo:'במיקוד בליבידו מופיע לעיתים Kisspeptin, שפועל דרך ציר הרבייה ובמסלול אחר.',links:['kisspeptin'],
+ v:[{n:29,mg:10,water:[2],rows:[['1 '+MG,1],['2 '+MG,2]],use:['1-2 מ״ג לפני פעילות מינית: 20-40 IU. ההשפעה יכולה להתחיל בתוך שעות.','אינו מיועד לשימוש יומי בדוגמה שבמדריך; עד 2-3 שימושים בשבוע.']}]},
+
+{id:'igf-1-lr3',name:'IGF-1 LR3',alias:'איי ג׳י אף igf lr3',tags:['גדילת שריר','התאוששות','IGF-1'],cats:['gh','recovery'],fc:'weekly',freq:'3-5 פעמים בשבוע בדוגמה',waterLabel:'נפח הכנה כולל',useTitle:'דגשי זהירות',
+ desc:'אנלוג ארוך טווח של IGF-1, עם זיקה נמוכה יותר לחלבוני הקישור שלו. מפעיל את קולטן IGF-1 ומסלולים של גדילה תאית וסינתזת חלבון.',
+ focus:'איתות גדילה וסינתזת חלבון.',
+ feel:['מלאות בשריר','פאמפ חזק יותר','התאוששות','סימני סוכר נמוך אפשריים'],feelNote:'חומר ניסיוני ללא מינון אנושי מאושר. דורש זהירות גבוהה במיוחד.',
+ sides:['ירידה בסוכר','אגירת נוזלים'],sidesNote:'חשוב להכיר את הסימנים של סוכר נמוך.',
+ danger:'IGF-1 LR3 עלול להיות מסוכן יותר מחלק מהמוצרים במדריך, בעיקר בשל הסיכון להיפוגליקמיה והשפעות גדילה מערכתיות.',
+ combo:'בשיח ביצועים הוא מוזכר לצד פפטידים של ציר GH, אך מפעיל ישירות את מסלול IGF ואינו שילוב למתחילים.',links:[],
+ v:[{n:30,mg:1,water:[2],note:'סה״כ 2 מ״ל: 1.5 מ״ל מים בקטריוסטטיים + 0.5 מ״ל תמיסת חומצה אצטית.',rows:[['50 '+MCG,0.05]],
+     use:['מחזור קצר בלבד: לא יותר מ-8 שבועות לפי המסמך.','בגלל הסיכון לירידה בסוכר, המסמך מדגיש אכילת פחמימות לאחר ההזרקה והיכרות עם סימני סוכר נמוך.','סימני אזהרה כוללים רעד, הזעה, חולשה, בלבול או דפיקות לב.']}]},
+
+{id:'bac-water',name:'BAC WATER',alias:'מים בקטריוסטטיים באק bacteriostatic',tags:['ערבוב','הכנת פפטידים','ציוד'],cats:['gear'],fc:null,freq:'בעת הכנת הפפטיד',gear:true,feelTitle:'דגשים חשובים',useTitle:'סדר העבודה',
+ desc:'מים בקטריוסטטיים סטריליים המשמשים להמסת האבקה בבקבוקון ולהכנת הפפטיד לפני שימוש.',
+ focus:'שלב ההכנה שמחבר בין אבקה לתמיסה.',
+ feel:['הכמות משתנה בין מוצר למוצר','עובדים עם ציוד סטרילי','מוסיפים את המים לאט','שומרים את הפפטיד המוכן במקרר'],feelNote:'רוב הפפטידים במדריך מגיעים כאבקה. כדי להפוך את האבקה לתמיסה צריך להוסיף את כמות המים שמופיעה בעמוד של אותו מוצר.',
+ sides:[],combo:'',links:[],
+ v:[{n:31,mg:10,unit:ML,water:[],rows:[],use:['בודקים בעמוד המוצר כמה מ״ל מים צריך להוסיף.','שואבים את הכמות המתאימה ומוסיפים בעדינות לאורך דופן הבקבוקון.','מגלגלים בעדינות עד שהאבקה נמסה ושומרים במקרר.']}]}
+];
+const BY=Object.fromEntries(P.map(p=>[p.id,p]));
+
+const STEPS=[
+ ['סביבה נקייה','שוטפים ידיים ומנקים את המשטח. מכינים את בקבוקון הפפטיד, המים הבקטריוסטטיים, מגבון אלכוהול וציוד סטרילי חד-פעמי.'],
+ ['המים מוכנים','אם המים היו במקרר, מוציאים אותם לכמה דקות כדי שיגיעו לטמפרטורת החדר. אבקת הפפטיד עצמה יכולה להישאר קרה.'],
+ ['פתיחת הבקבוקונים','מסירים את מכסי הפלסטיק העליונים מבקבוקון המים ומבקבוקון הפפטיד. פקקי הגומי נשארים במקומם.'],
+ ['חיטוי הפקקים','מנגבים את שני פקקי הגומי במגבון אלכוהול וממתינים כמה שניות לייבוש.'],
+ ['הוספה איטית','שואבים את כמות המים המופיעה בעמוד המוצר ומוסיפים לאט לאורך דופן הבקבוקון, בלי זרם חזק ישירות על האבקה.'],
+ ['ערבוב עדין','לא מנערים. מטים או מגלגלים בעדינות את הבקבוקון עד שהאבקה נמסה והתמיסה נראית אחידה.'],
+ ['אחסון בקירור','לאחר הערבוב מכניסים את הבקבוקון למקרר, בדרך כלל בטווח של 2-8°C. לא מקפיאים.'],
+ ['בדיקה לפני שימוש','אם התמיסה נראית חריגה, עכורה, שינתה צבע או מכילה חלקיקים שלא נמסו, לא משתמשים עד לבירור.']
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[\s\-־"״'׳().+,·:;]/g,'');
+const fmt=n=>(Math.round(n*10)/10).toString();
+const color=p=>CATS[p.cats[0]].c;
+const iuOf=(v,row,w)=>row[3]!=null?row[3]:row[1]/v.mg*w*100;
+const nums=p=>p.v.length>1?String(p.v[0].n).padStart(2,'0')+'–'+String(p.v[p.v.length-1].n).padStart(2,'0'):String(p.v[0].n).padStart(2,'0');
+const sizes=p=>p.v.map(v=>v.mg).join(' · ')+' '+(p.v[0].unit||MG);
+P.forEach(p=>p._s=norm([p.name,p.sub||'',p.alias,p.tags.join(' '),p.desc,p.focus,p.feel.join(' '),p.cats.map(c=>CATS[c].t).join(' '),p.freq].join(' ')));
+
+function miniVial(c){return `<svg class="vi" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><rect x="9" y="2" width="22" height="8" rx="2.5" fill="${c}"/><rect x="13" y="10" width="14" height="5" class="st"/><rect x="6" y="15" width="28" height="34" rx="6" class="g"/><rect x="9" y="33" width="22" height="13" rx="3" fill="${c}" opacity=".28"/></svg>`}
+
+/* ---------- list ---------- */
+const state={q:'',cat:null,fc:null};
+function chipsInit(){
+  $('#cats').innerHTML=Object.entries(CATS).map(([k,c])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="false" style="--c:${c.c}"><i></i>${c.t}</button>`).join('');
+  $('#freqs').innerHTML=Object.entries(FREQS).map(([k,t])=>`<button type="button" class="chip" data-fc="${k}" aria-pressed="false">${t}</button>`).join('');
+  $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;state.cat=state.cat===b.dataset.cat?null:b.dataset.cat;renderList()});
+  $('#freqs').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;state.fc=state.fc===b.dataset.fc?null:b.dataset.fc;renderList()});
+}
+function renderList(){
+  const q=norm(state.q);
+  const res=P.filter(p=>(!q||p._s.includes(q))&&(!state.cat||p.cats.includes(state.cat))&&(!state.fc||p.fc===state.fc));
+  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===state.cat));
+  document.querySelectorAll('[data-fc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fc===state.fc));
+  const filtered=!!(q||state.cat||state.fc);
+  $('#count').textContent=filtered?`מוצגים ${res.length} מתוך ${P.length} מוצרים`:`${P.length} מוצרים · 31 גרסאות בקבוקון`;
+  $('#clear').hidden=!filtered; $('#qx').hidden=!state.q;
+  $('#list').innerHTML=res.length?res.map((p,i)=>`
+    <button type="button" class="card" data-id="${p.id}" style="animation-delay:${Math.min(i,8)*30}ms">
+      ${miniVial(color(p))}
+      <span>
+        <span class="nm ltr">${esc(p.name)}</span>
+        ${p.sub?`<span class="sb ltr">${esc(p.sub)}</span>`:''}
+        <span class="tg">${p.tags.slice(0,3).map(esc).join(' · ')}</span>
+        <span class="meta"><span class="pill">${sizes(p)}</span><span class="pill f">${esc(p.freq)}</span>${p.blend?'<span class="pill">תערובת</span>':''}</span>
+      </span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>`).join(''):`<div class="empty">לא נמצאו מוצרים שמתאימים לחיפוש.<br><button type="button" id="clear2">ניקוי החיפוש והסינון</button></div>`;
+}
+function clearAll(){state.q='';state.cat=null;state.fc=null;$('#q').value='';renderList()}
+
+/* ---------- detail ---------- */
+let cur=null,vi=0,wi=0,ri=0;
+function syringe(){
+  let t='';
+  for(let i=0;i<=50;i++){const x=52+i*5.2,h=i%10===0?14:i%5===0?10:5;t+=`<line class="tk" x1="${x}" y1="26" x2="${x}" y2="${26+h}"/>`;if(i%10===0)t+=`<text x="${x}" y="17" text-anchor="middle">${i}</text>`}
+  return `<svg viewBox="0 0 392 84" role="img" aria-label="מזרק 50 IU"><line class="ndl" x1="4" y1="46" x2="42" y2="46"/><rect class="rod" x="42" y="40" width="10" height="12" rx="2"/>
+  <rect class="brl" x="52" y="26" width="260" height="40" rx="4"/><rect class="liq" id="liq" x="53" y="28" width="258" height="36" rx="3" style="transform:scaleX(0)"/>
+  ${t}<rect class="rod" x="309" y="16" width="6" height="60" rx="2"/>
+  <g class="plg" id="plg"><rect class="rub" x="52" y="28" width="9" height="36" rx="2"/><rect class="rod" x="61" y="42" width="62" height="8"/><rect class="rod" x="123" y="26" width="7" height="40" rx="2"/></g>
+  <text x="352" y="80" text-anchor="middle">IU</text></svg>`;
+}
+function vialSvg(){
+  return `<svg class="vial" width="70" height="112" viewBox="0 0 70 112" aria-hidden="true"><rect x="19" y="3" width="32" height="11" rx="3" fill="${color(cur)}"/><rect x="25" y="14" width="20" height="9" class="st"/>
+  <rect x="8" y="23" width="54" height="84" rx="10" class="gl"/><rect id="vlq" class="lq" x="12" y="33" width="46" height="70" rx="7" style="transform:scaleY(.05)"/><rect class="pw" x="14" y="97" width="42" height="6" rx="3"/></svg>`;
+}
+function openProduct(id){
+  const p=BY[id]; if(!p){showTab('list');return}
+  cur=p;vi=0;wi=0;ri=0;renderDetail(true);
+  const d=$('#detail');d.scrollTop=0;d.classList.add('open');
+}
+function renderDetail(first){
+  const p=cur,v=p.v[vi],c=color(p),w=v.water[wi],unit=v.unit||MG;
+  const waterTxt=v.water.length?v.water.map(x=>x+' '+ML).join(' או '):'לפי המוצר';
+  let h=`<div class="dbar"><button type="button" id="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>חזרה</button><span>מוצר ${nums(p)}</span></div>
+  <div class="dbody" style="--c:${c}">
+  <div class="hero"><h2 class="ltr">${esc(p.name)}</h2>${p.sub?`<div class="sb ltr">${esc(p.sub)}</div>`:''}
+    <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <p>${esc(p.desc)}</p><div class="focus"><b>המיקוד</b>${esc(p.focus)}</div></div>`;
+  if(p.danger)h+=`<div class="danger">${esc(p.danger)}</div>`;
+
+  h+=`<div class="box"><h3>הבקבוקון וההכנה</h3>`;
+  if(p.v.length>1||v.water.length>1){h+=`<div class="pick" style="margin-bottom:14px">`;
+    if(p.v.length>1)h+=`<div><label>איזה בקבוקון יש לכם?</label><div class="seg" role="radiogroup" aria-label="גודל בקבוקון">${p.v.map((x,i)=>`<button type="button" role="radio" data-v="${i}" aria-checked="${i===vi}">${x.mg} ${MG}</button>`).join('')}</div></div>`;
+    if(v.water.length>1)h+=`<div><label>כמה מים מוסיפים?</label><div class="seg" role="radiogroup" aria-label="כמות מים">${v.water.map((x,i)=>`<button type="button" role="radio" data-w="${i}" aria-checked="${i===wi}">${x} ${ML}</button>`).join('')}</div></div>`;
+    h+=`</div>`}
+  h+=`<div class="stats">${vialSvg()}<dl>
+      <div><dt>תכולת הבקבוקון</dt><dd>${v.mg} ${unit}${v.mix?`<small style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(v.mix)}</small>`:''}</dd></div>
+      <div><dt>${p.waterLabel||'מים להכנה'}</dt><dd>${waterTxt}</dd></div>
+      <div><dt>${p.freqLabel||'תדירות במדריך'}</dt><dd>${esc(p.freq)}</dd></div></dl></div>`;
+  if(v.note)h+=`<div class="note">${esc(v.note)}</div>`;
+  h+=`</div>`;
+
+  if(v.rows.length){
+    h+=`<div class="box"><h3>${p.calcTitle||'סימון במזרק'}</h3><p class="hint">${p.calcHint||'מזרק 50 IU. החישוב לפי כמות המים המוצגת.'}</p>`;
+    if(v.rows.length>1)h+=`<div class="seg" role="radiogroup" aria-label="בחירת כמות">${v.rows.map((r,i)=>`<button type="button" role="radio" data-r="${i}" aria-checked="${i===ri}">${esc(r[0].replace(' GHK-Cu',''))}</button>`).join('')}</div>`;
+    h+=`<div class="syr">${syringe()}</div>
+      <div class="read"><div class="iu ltr"><span id="iu">0</span><small>IU</small></div><div class="what"><b id="rw"></b><span id="rp"></span></div></div>
+      <table><thead><tr><th>${p.rowHead||'כמות'}</th>${v.water.map(x=>`<th>${v.water.length>1?'עם '+x+' '+ML:'סימון במזרק'}</th>`).join('')}</tr></thead><tbody>
+      ${v.rows.map((r,i)=>`<tr data-row="${i}"><td>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</td>${v.water.map(x=>`<td class="ltr">${fmt(iuOf(v,r,x))} IU</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  h+=`<div class="box"><h3>${p.useTitle||'דוגמת שימוש'}</h3><ol class="steps">${v.use.map(u=>`<li><span>${esc(u)}</span></li>`).join('')}</ol></div>`;
+  h+=`<div class="box"><h3>${p.feelTitle||'איך זה עשוי להרגיש'}</h3><ul class="feel">${p.feel.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${p.feelNote?`<p class="sub">${esc(p.feelNote)}</p>`:''}</div>`;
+  if(p.sides.length)h+=`<div class="box"><h3>תופעות אפשריות</h3><div class="sides">${p.sides.map(s=>`<span>${esc(s)}</span>`).join('')}</div>${p.sidesNote?`<p class="sub">${esc(p.sidesNote)}</p>`:''}</div>`;
+  if(p.combo)h+=`<div class="box"><h3>שילובים נפוצים</h3><p style="margin:0">${esc(p.combo)}</p>${p.links.length?`<div class="links">${p.links.map(l=>`<button type="button" class="ltr" data-go="${l}">${esc(BY[l].name)}</button>`).join('')}</div>`:''}</div>`;
+  h+=`<button type="button" class="toprep" id="toprep">למדריך ההכנה: 8 שלבים</button></div>`;
+  $('#detail').innerHTML=h;
+  requestAnimationFrame(()=>requestAnimationFrame(updateCalc));
+}
+let cnt;
+function updateCalc(){
+  const v=cur.v[vi],w=v.water[wi];
+  const lq=$('#vlq'); if(lq)lq.style.transform=`scaleY(${v.water.length?Math.min(1,.12+w/5*.88):.9})`;
+  if(!v.rows.length)return;
+  const r=v.rows[ri],iu=iuOf(v,r,w);
+  $('#liq').style.transform=`scaleX(${iu/50})`;
+  $('#plg').style.transform=`translateX(${iu*5.2}px)`;
+  $('#rw').textContent=r[0]; $('#rp').textContent=(r[2]?r[2]+' · ':'')+'בהכנה של '+w+' '+ML;
+  document.querySelectorAll('#detail tr[data-row]').forEach(t=>t.classList.toggle('on',+t.dataset.row===ri));
+  const el=$('#iu'),from=parseFloat(el.textContent)||0,t0=performance.now();
+  cancelAnimationFrame(cnt);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(iu);return}
+  (function tick(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(iu-from)*e);if(k<1)cnt=requestAnimationFrame(tick);else el.textContent=fmt(iu)})(t0);
+}
+$('#detail').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='back'){location.hash=lastTab==='prep'?'prep':'products';return}
+  if(b.id==='toprep'){location.hash='prep';return}
+  if(b.dataset.go){location.hash='p-'+b.dataset.go;return}
+  if(b.dataset.v!=null){vi=+b.dataset.v;wi=0;ri=0;renderDetail();return}
+  if(b.dataset.w!=null){wi=+b.dataset.w;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));updateCalc();return}
+  if(b.dataset.r!=null){ri=+b.dataset.r;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));updateCalc()}
+});
+
+/* ---------- prep scenes ---------- */
+function V(x,y,o={}){ // vial 44x80
+  return `<g transform="translate(${x},${y})">${o.cap?`<rect class="fb ${o.cap===2?'a-cap d2':o.cap===1?'a-cap':''}" x="6" y="-7" width="32" height="10" rx="3" fill="${o.c||'#1456C8'}"/>`:''}
+  <rect x="11" y="3" width="22" height="7" rx="2" class="st"/><rect x="14" y="10" width="16" height="8" class="gl"/><rect x="2" y="18" width="40" height="60" rx="8" class="gl"/>${o.in||''}</g>`}
+const LQ=(h,cls='')=>`<rect class="lq fb ${cls}" x="6" y="${74-h}" width="32" height="${h}" rx="5"/>`;
+const PW=(cls='')=>`<rect class="pw ${cls}" x="7" y="66" width="30" height="8" rx="4"/>`;
+const STAR=(x,y,cls)=>`<path class="ac fb a-tw ${cls}" d="M${x} ${y-9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>`;
+const SCENES=[
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(70,70,{cap:true,c:'#2E8B6E',in:PW()})}${V(138,70,{cap:true,in:LQ(48)})}
+   <rect class="gl" x="204" y="124" width="40" height="24" rx="3"/><path class="ln" d="M212 136h24"/>${STAR(54,52,'')}${STAR(196,60,'d2')}${STAR(262,104,'d3')}`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(96,70,{cap:true,in:LQ(48)})}
+   <rect class="gl" x="186" y="38" width="16" height="92" rx="8"/><circle class="ac" cx="194" cy="134" r="13"/><rect class="ac fb a-merc" x="190" y="50" width="8" height="78" rx="4"/>
+   <path class="ln" d="M210 60h10M210 82h10M210 104h10"/><text x="252" y="66" text-anchor="middle">20°</text>`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(92,70,{cap:1,c:'#2E8B6E',in:PW()})}${V(180,70,{cap:2,in:LQ(48)})}
+   <path class="acl" d="M70 52l-8-10M256 52l8-10"/>`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(138,74,{in:PW()})}
+   <g class="a-swab"><rect class="ac" x="142" y="58" width="36" height="16" rx="4"/><path class="ln" d="M150 66h20" style="stroke:var(--on-accent)"/></g>
+   <path class="ln fb a-evap" d="M128 50v-8"/><path class="ln fb a-evap d2" d="M160 44v-8"/><path class="ln fb a-evap d3" d="M192 50v-8"/>`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(118,70,{in:LQ(44,'a-fill')+PW('a-fade')+`<circle class="lq fb a-drop" cx="35" cy="24" r="3"/><circle class="lq fb a-drop d2" cx="35" cy="24" r="3"/>`})}
+   <g transform="translate(153,92) rotate(-45)"><line class="ln" x1="0" y1="0" x2="36" y2="0"/><rect class="gl" x="36" y="-9" width="64" height="18" rx="3"/>
+   <g class="a-push"><rect class="st" x="70" y="-7" width="7" height="14" rx="2" transform="rotate(45 70 0) rotate(-45 70 0)"/><rect class="st" x="77" y="-2.5" width="42" height="5"/><rect class="st" x="119" y="-10" width="6" height="20" rx="2"/></g></g>`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/><g class="fb a-rock">${V(138,66,{cap:false,in:`<g class="fb a-slosh">${LQ(44)}</g><circle class="pw a-fade" cx="16" cy="56" r="2.5"/><circle class="pw a-fade" cx="26" cy="64" r="2"/><circle class="pw a-fade" cx="30" cy="50" r="2"/>`})}</g>
+   <path class="acl" d="M96 92c-8 16-4 34 8 46M224 92c8 16 4 34-8 46"/><path class="acl" d="M98 134l7 5 3-9M222 134l-7 5-3-9"/>`,
+ ()=>`<rect class="gl" x="74" y="18" width="172" height="142" rx="12"/><line class="ln" x1="74" y1="62" x2="246" y2="62"/><line class="ln" x1="92" y1="140" x2="228" y2="140"/>
+   <g transform="translate(100,74) scale(.78)">${V(0,0,{cap:true,in:LQ(44)})}</g>
+   <g class="fb a-spin"><path class="acl a-cold" d="M196 82v36M180 91l32 18M212 91l-32 18"/></g><text x="160" y="46" text-anchor="middle">2-8°C</text>`,
+ ()=>`<line class="ln" x1="30" y1="150" x2="290" y2="150"/>${V(118,70,{cap:false,in:LQ(44)})}
+   <g class="a-look"><circle class="acl" cx="150" cy="104" r="22" style="fill:color-mix(in srgb,var(--accent) 10%,transparent)"/><path class="acl" d="M166 120l18 18"/></g>
+   <circle class="gl" cx="232" cy="70" r="20"/><path class="acl a-chk" d="M222 70l7 8 13-15"/>`
+];
+let step=0;
+function renderStep(){
+  $('#scene').innerHTML=`<svg class="sc" viewBox="0 0 320 170" role="img" aria-label="${STEPS[step][0]}">${SCENES[step]()}</svg>`;
+  $('#sno').textContent=`שלב ${step+1} מתוך 8`; $('#stitle').textContent=STEPS[step][0]; $('#stext').textContent=STEPS[step][1];
+  $('#dots').innerHTML=STEPS.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('');
+  $('#prev').disabled=step===0; $('#next').textContent=step===7?'מההתחלה':'הבא';
+  document.querySelectorAll('#allsteps button').forEach((b,i)=>b.setAttribute('aria-current',i===step?'step':'false'));
+}
+function prepInit(){
+  $('#allsteps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-s="${i}"><b>${String(i+1).padStart(2,'0')}</b><span><strong>${s[0]}</strong>${s[1]}</span></button>`).join('');
+  $('#allsteps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;step=+b.dataset.s;renderStep();$('#v-prep').scrollTo({top:0,behavior:'smooth'})});
+  $('#prev').onclick=()=>{if(step>0){step--;renderStep()}};
+  $('#next').onclick=()=>{step=step===7?0:step+1;renderStep()};
+  renderStep();
+}
+
+/* ---------- routing ---------- */
+let lastTab='list';
+function showTab(t){
+  lastTab=t;$('#detail').classList.remove('open');
+  $('#v-list').hidden=t!=='list';$('#v-prep').hidden=t!=='prep';
+  $('#t-list').toggleAttribute('aria-current',t==='list');$('#t-prep').toggleAttribute('aria-current',t==='prep');
+  if(t==='list')$('#t-list').setAttribute('aria-current','page');else $('#t-prep').setAttribute('aria-current','page');
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-'))openProduct(h.slice(2));
+  else showTab(h==='prep'?'prep':'list');
+}
+$('#t-list').onclick=()=>{location.hash='products';showTab('list')};
+$('#t-prep').onclick=()=>{location.hash='prep';showTab('prep')};
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){location.hash='p-'+c.dataset.id;return}if(e.target.id==='clear2')clearAll()});
+$('#q').addEventListener('input',e=>{state.q=e.target.value;renderList()});
+$('#qx').onclick=()=>{state.q='';$('#q').value='';renderList();$('#q').focus()};
+$('#clear').onclick=clearAll;
+$('#v-list').addEventListener('scroll',()=>$('#sticky').classList.toggle('stuck',$('#v-list').scrollTop>70),{passive:true});
+addEventListener('hashchange',route);
+chipsInit();renderList();prepInit();route();
+</script>
+</body>
+</html>
