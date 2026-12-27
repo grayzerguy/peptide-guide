@@ -123,6 +123,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pick{display:flex;flex-direction:column;gap:12px}
 .pick label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.pickhint{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.why{margin-top:4px;font-size:14px}
+.why summary{color:var(--accent);font-weight:700;cursor:pointer;padding:8px 0}
+.why p{margin:4px 0 8px}
+.why ul{margin:0 0 8px;padding-inline-start:20px;display:grid;gap:4px}
+.reload{flex:none;margin-inline-start:auto;border:1px solid var(--line);background:var(--surface);border-radius:12px;height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px}
 .stats{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .stats dl{margin:0;display:grid;gap:8px}
 .stats dt{font-size:12.5px;color:var(--muted)}
@@ -272,7 +278,7 @@ ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;b
 <div class="app">
   <main class="view" id="v-list">
     <header class="top">
-      <div class="brand"><svg class="logo" width="46" height="46" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2574EB"/><stop offset="1" stop-color="#0D3A96"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#lg)"/><rect x="41.5" y="28.5" width="17" height="9.5" fill="#E8F0F8"/><rect x="32" y="36" width="36" height="44" rx="8.5" fill="#fff"/><rect x="35.5" y="54.5" width="29" height="22" rx="5.5" fill="#78BEF0"/><rect x="36.5" y="18.5" width="27" height="11.5" rx="3.5" fill="#FF8A3D"/><path d="M77.5 23l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z" fill="#fff"/></svg><h1>מדריך הפפטידים</h1></div>
+      <div class="brand"><svg class="logo" width="46" height="46" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2574EB"/><stop offset="1" stop-color="#0D3A96"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#lg)"/><rect x="41.5" y="28.5" width="17" height="9.5" fill="#E8F0F8"/><rect x="32" y="36" width="36" height="44" rx="8.5" fill="#fff"/><rect x="35.5" y="54.5" width="29" height="22" rx="5.5" fill="#78BEF0"/><rect x="36.5" y="18.5" width="27" height="11.5" rx="3.5" fill="#FF8A3D"/><path d="M77.5 23l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z" fill="#fff"/></svg><h1>מדריך הפפטידים</h1><button type="button" id="reload" class="reload" aria-label="רענון הדף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg>רענון</button></div>
       <p>למה כל מוצר משמש, כמה מים מוסיפים, ואיך קוראים את הסימון במזרק.</p>
     </header>
     <div class="sticky" id="sticky">
@@ -286,7 +292,7 @@ ul.feel li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;b
     </div>
     <div class="count"><span id="count"></span><button id="clear" type="button" hidden>ניקוי הסינון</button></div>
     <div class="list" id="list"></div>
-    <p class="foot">המידע מבוסס על המדריך של Peptide Center (מהדורה עברית 01) ומוצג למטרות מידע בלבד. הוא אינו ייעוץ רפואי.</p>
+    <p class="foot">המידע מבוסס על המדריך של Peptide Center (מהדורה עברית 01) ומוצג למטרות מידע בלבד. הוא אינו ייעוץ רפואי.<br>גרסה 27.12.2026</p>
   </main>
 
   <main class="view" id="v-prep" hidden>
@@ -672,7 +678,12 @@ function renderDetail(first){
   h+=`<div class="box"><h3>הבקבוקון וההכנה</h3>`;
   if(p.v.length>1||v.water.length>1){h+=`<div class="pick" style="margin-bottom:14px">`;
     if(p.v.length>1)h+=`<div><label>איזה בקבוקון יש לכם?</label><div class="seg" role="radiogroup" aria-label="גודל בקבוקון">${p.v.map((x,i)=>`<button type="button" role="radio" data-v="${i}" aria-checked="${i===vi}">${x.mg} ${MG}</button>`).join('')}</div></div>`;
-    if(v.water.length>1)h+=`<div><label>כמה מים מוסיפים?</label><div class="seg" role="radiogroup" aria-label="כמות מים">${v.water.map((x,i)=>`<button type="button" role="radio" data-w="${i}" aria-checked="${i===wi}">${x} ${ML}</button>`).join('')}</div></div>`;
+    if(v.water.length>1){const r0=v.rows[0];h+=`<div><label>כמה מים מוסיפים?</label><div class="seg" role="radiogroup" aria-label="כמות מים">${v.water.map((x,i)=>`<button type="button" role="radio" data-w="${i}" aria-checked="${i===wi}">${x} ${ML}</button>`).join('')}</div>
+      <p class="pickhint">כבר הכנתם את הבקבוקון? בחרו את הכמות שהוספתם בפועל. בחירה שגויה תציג סימון שגוי במזרק.</p>
+      <details class="why" open><summary>איך בוחרים כמה מים להוסיף?</summary>
+      <p>כמות המים לא משנה כמה חומר יש בבקבוקון, רק את הריכוז. יותר מים פירושו יותר יחידות במזרק לאותה מנה.</p>
+      <ul>${v.water.map(x=>`<li><b>עם ${x} ${ML}:</b> ${r0?`${esc(r0[0])} הם ${fmt(iuOf(v,r0,x))} IU. `:''}במזרק אחד של 50 IU נכנסים עד ${fmt(v.mg/(2*x))} ${unit}.</li>`).join('')}</ul>
+      <p><b>יותר מים:</b> הסימון במזרק גדול יותר, ולכן קל יותר לדייק במנות קטנות.<br><b>פחות מים:</b> נפח ההזרקה קטן יותר, וזה מתאים כשהמנה לא נכנסת למזרק אחד.</p></details></div>`;}
     h+=`</div>`}
   h+=`<div class="stats">${vialSvg()}<dl>
       <div><dt>תכולת הבקבוקון</dt><dd>${v.mg} ${unit}${v.mix?`<small style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(v.mix)}</small>`:''}</dd></div>
@@ -690,7 +701,10 @@ function renderDetail(first){
       ${v.rows.map((r,i)=>`<tr data-row="${i}"><td>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</td>${v.water.map(x=>`<td class="ltr">${fmt(iuOf(v,r,x))} IU</td>`).join('')}</tr>`).join('')}
       </tbody></table></div>`;
   }
-  h+=`<div class="box"><h3>${p.useTitle||'דוגמת שימוש'}</h3><ol class="steps">${v.use.map(u=>`<li><span>${esc(u)}</span></li>`).join('')}</ol></div>`;
+  h+=`<div class="box"><h3>${p.useTitle||'דוגמת שימוש'}</h3><ol class="steps">${v.use.map(u=>`<li><span>${esc(u)}</span></li>`).join('')}</ol>${p.gear?'':`<details class="why" open style="margin-top:10px"><summary>האם משקל הגוף משנה?</summary>
+      <p><b>לכמות המים:</b> לא. המים קובעים רק את הריכוז בבקבוקון.</p>
+      <p><b>למנה:</b> המנות במדריך קבועות ואינן מחושבות לפי ק״ג.</p>
+      <p><b>לתגובה:</b> המשקל כן יכול להשפיע. אדם כבד יותר עשוי להרגיש פחות מאותה מנה. לכן כל שינוי במנה נעשה בהדרגה, לפי ההשפעה והסבילות ולא לפי נוסחה, ובליווי גורם רפואי.</p></details>`}</div>`;
   h+=`<div class="box"><h3>${p.feelTitle||'איך זה עשוי להרגיש'}</h3><ul class="feel">${p.feel.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${p.feelNote?`<p class="sub">${esc(p.feelNote)}</p>`:''}</div>`;
   if(p.sides.length)h+=`<div class="box"><h3>תופעות אפשריות</h3><div class="sides">${p.sides.map(s=>`<span>${esc(s)}</span>`).join('')}</div>${p.sidesNote?`<p class="sub">${esc(p.sidesNote)}</p>`:''}</div>`;
   if(p.combo)h+=`<div class="box"><h3>שילובים נפוצים</h3><p style="margin:0">${esc(p.combo)}</p>${p.links.length?`<div class="links">${p.links.map(l=>`<button type="button" class="ltr" data-go="${l}">${esc(BY[l].name)}</button>`).join('')}</div>`:''}</div>`;
@@ -942,6 +956,7 @@ $('#qx').onclick=()=>{state.q='';$('#q').value='';renderList();$('#q').focus()};
 $('#clear').onclick=clearAll;
 $('#v-list').addEventListener('scroll',()=>$('#sticky').classList.toggle('stuck',$('#v-list').scrollTop>70),{passive:true});
 addEventListener('hashchange',route);
+$('#reload').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()};
 chipsInit();renderList();prepInit();route();
 </script>
 </body>
